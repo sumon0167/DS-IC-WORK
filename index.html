@@ -3,19 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Daily Operations 2026</title>
+  <title>DS-IC-WORK</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; padding-bottom: 34px; font-family: 'Segoe UI', Arial, sans-serif; background: #f2f5f8; color: #222; }
 
-    /* টপ বার ও মোড সুইচার */
-    .top-bar { background: #0d8a4f; color: #fff; padding: 10px 12px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .app-title { font-size: 15px; font-weight: 700; white-space: nowrap; }
-    .mode-switch { display: flex; gap: 6px; }
-    .mode-btn { border: 1px solid rgba(255,255,255,0.65); background: transparent; color: #fff; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .top-bar { background: #0d8a4f; color: #fff; padding: 9px 12px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .mode-switch { display: flex; gap: 8px; }
+    .mode-btn { border: 1px solid rgba(255,255,255,0.75); background: transparent; color: #fff; padding: 6px 13px; border-radius: 7px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .mode-btn.active { background: #fff; color: #0d8a4f; border-color: #fff; }
+    .reload-btn { border: 1px solid rgba(255,255,255,0.65); background: rgba(255,255,255,0.15); color: #fff; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 
-    /* Deposit Sheet স্টাইল */
     .date-tabs { display: flex; overflow-x: auto; background: #fff; padding: 8px 10px; gap: 8px; border-bottom: 1px solid #ddd; position: sticky; top: 44px; z-index: 90; }
     .date-btn { padding: 6px 13px; border: 1px solid #0d8a4f; background: #fff; color: #0d8a4f; border-radius: 20px; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .date-btn.active { background: #0d8a4f; color: #fff; }
@@ -41,7 +39,6 @@
     .btn-cancel { padding: 8px 14px; border: 1px solid #ccc; background: #f5f5f5; border-radius: 6px; cursor: pointer; }
     .btn-save { padding: 8px 16px; border: none; background: #0d8a4f; color: #fff; font-weight: 600; border-radius: 6px; cursor: pointer; }
 
-    /* Working Summary স্টাইল */
     #wsSection { display: none; }
     .vertical-sheets { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
     .sheet-card { background: #fff; border: 1px solid #d1d5db; border-left: 4px solid #0d8a4f; border-radius: 8px; padding: 12px 14px; font-size: 14px; font-weight: 600; color: #1f2937; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
@@ -67,20 +64,21 @@
     .more-btn { background: #0d8a4f; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
 
     .loading { text-align: center; padding: 25px; color: #555; font-size: 14px; }
+    .err-box { text-align: center; padding: 20px; color: #b91c1c; font-size: 13.5px; }
+    .retry-btn { margin-top: 10px; background: #0d8a4f; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; font-size: 13px; cursor: pointer; }
     .corner-credit { position: fixed; right: 8px; bottom: 5px; font-size: 9.5px; color: #88929b; opacity: 0.85; pointer-events: none; z-index: 110; background: rgba(255,255,255,0.85); padding: 2px 6px; border-radius: 4px; }
   </style>
 </head>
 <body>
 
   <div class="top-bar">
-    <span class="app-title" id="mainHeaderTitle">Deposit Sheet 2026</span>
     <div class="mode-switch">
       <button class="mode-btn active" id="btnModeDeposit" onclick="switchMode('deposit')">Deposit</button>
       <button class="mode-btn" id="btnModeWS" onclick="switchMode('ws')">Working Summary</button>
     </div>
+    <button class="reload-btn" onclick="forceReloadCurrent()">রিফ্রেশ</button>
   </div>
 
-  <!-- ১. Deposit Sheet সেকশন -->
   <div id="depositSection">
     <div class="date-tabs" id="dateTabs">
       <span class="loading" style="padding:4px;">তারিখ লোড হচ্ছে...</span>
@@ -93,7 +91,6 @@
     </div>
   </div>
 
-  <!-- ২. Working Summary সেকশন -->
   <div id="wsSection">
     <div id="wsSheetList" class="vertical-sheets">
       <div class="loading">শিট তালিকা লোড হচ্ছে...</div>
@@ -115,7 +112,6 @@
 
   <div class="corner-credit">created by: DS-IC-SUMON</div>
 
-  <!-- Deposit Edit Modal -->
   <div class="modal-bg" id="editModal">
     <div class="modal-box">
       <div class="modal-title" id="modalOutletTitle">Edit</div>
@@ -134,6 +130,7 @@
     const DEPOSIT_API = "https://script.google.com/macros/s/AKfycbwc4kQruvJlPIEsfdYzMCdt_Joe0wT8l51y3OFifVqo2WexWqojYGOFp4uMD1ICRfQyVQ/exec";
     const WS_API = "https://script.google.com/macros/s/AKfycbyrdPlMxutlWUpurjE0Y6IFLYKiOtQA18t3Zkbujkl_GD6b0OV70BmbZpYJ2JdJ-Qnaog/exec";
 
+    let currentMode = "deposit";
     let depositLoaded = false;
     let wsLoaded = false;
     let activeDepSheet = "";
@@ -163,37 +160,61 @@
       return Number(n || 0).toLocaleString("en-US");
     }
 
+    async function fetchJsonWithTimeout(url, timeoutMs = 15000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { cache: "no-store", signal: controller.signal });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return await res.json();
+      } catch (err) {
+        if (err.name === "AbortError") {
+          throw new Error("সার্ভার থেকে সাড়া পেতে দেরি হচ্ছে");
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     function switchMode(mode) {
+      currentMode = mode;
       if (mode === "deposit") {
         document.getElementById("btnModeDeposit").classList.add("active");
         document.getElementById("btnModeWS").classList.remove("active");
         document.getElementById("depositSection").style.display = "block";
         document.getElementById("wsSection").style.display = "none";
-        document.getElementById("mainHeaderTitle").textContent = "Deposit Sheet 2026";
         if (!depositLoaded) initDeposit();
       } else {
         document.getElementById("btnModeWS").classList.add("active");
         document.getElementById("btnModeDeposit").classList.remove("active");
         document.getElementById("depositSection").style.display = "none";
         document.getElementById("wsSection").style.display = "block";
-        document.getElementById("mainHeaderTitle").textContent = "Working Summary 2026";
         if (!wsLoaded) initWorkingSummary();
       }
     }
 
-    // ---------- Deposit Sheet লজিক ----------
-    async function fetchDepData(sheetName) {
-      const res = await fetch(`${DEPOSIT_API}?action=getData&sheet=${encodeURIComponent(sheetName)}&_t=${Date.now()}`, { cache: "no-store" });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return await res.json();
+    function forceReloadCurrent() {
+      if (currentMode === "deposit") {
+        Object.keys(depCache).forEach(k => delete depCache[k]);
+        depositLoaded = false;
+        initDeposit();
+      } else {
+        Object.keys(wsCache).forEach(k => delete wsCache[k]);
+        wsLoaded = false;
+        backToWsList();
+        initWorkingSummary();
+      }
     }
 
+    // ---------- Deposit Sheet লজিক ----------
     async function initDeposit() {
       depositLoaded = true;
+      document.getElementById("dateTabs").innerHTML = `<span class="loading" style="padding:4px;">তারিখ লোড হচ্ছে...</span>`;
+      document.getElementById("outletList").innerHTML = `<div class="loading">ডেটা লোড হচ্ছে...</div>`;
+
       try {
-        const res = await fetch(`${DEPOSIT_API}?action=getSheets&_t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const sheets = await res.json();
+        const sheets = await fetchJsonWithTimeout(`${DEPOSIT_API}?action=getSheets&_t=${Date.now()}`);
         const tabsEl = document.getElementById("dateTabs");
         tabsEl.innerHTML = "";
 
@@ -213,7 +234,12 @@
 
         await loadDepSheet(sheets[sheets.length - 1], tabsEl.lastChild);
       } catch (err) {
-        document.getElementById("dateTabs").innerHTML = `<span style="color:red;">লোড সমস্যা: ${esc(err.message)}</span>`;
+        document.getElementById("dateTabs").innerHTML = `<span style="color:#b91c1c;">তারিখ লোড হয়নি</span>`;
+        document.getElementById("outletList").innerHTML = `
+          <div class="err-box">
+            ডেটা লোড করতে সমস্যা হয়েছে: ${esc(err.message)}<br>
+            <button class="retry-btn" onclick="forceReloadCurrent()">আবার চেষ্টা করুন</button>
+          </div>`;
       }
     }
 
@@ -230,12 +256,16 @@
 
       document.getElementById("outletList").innerHTML = `<div class="loading">${esc(sheetName)} এর ডেটা লোড হচ্ছে...</div>`;
       try {
-        const rows = await fetchDepData(sheetName);
+        const rows = await fetchJsonWithTimeout(`${DEPOSIT_API}?action=getData&sheet=${encodeURIComponent(sheetName)}&_t=${Date.now()}`);
         depCache[sheetName] = Array.isArray(rows) ? rows : [];
         depRows = depCache[sheetName];
         renderDepositFiltered();
       } catch (err) {
-        document.getElementById("outletList").innerHTML = `<div class="loading" style="color:red;">লোড হয়নি: ${esc(err.message)}</div>`;
+        document.getElementById("outletList").innerHTML = `
+          <div class="err-box">
+            ${esc(sheetName)} লোড হয়নি: ${esc(err.message)}<br>
+            <button class="retry-btn" onclick="loadDepSheet('${esc(sheetName)}', null, true)">আবার চেষ্টা করুন</button>
+          </div>`;
       }
     }
 
@@ -336,9 +366,10 @@
     // ---------- Working Summary 2026 লজিক ----------
     async function initWorkingSummary() {
       wsLoaded = true;
+      document.getElementById("wsSheetList").innerHTML = `<div class="loading">শিট তালিকা লোড হচ্ছে...</div>`;
+
       try {
-        const r = await fetch(`${WS_API}?action=getSheets&_=${Date.now()}`, { cache: "no-store" });
-        const sheets = await r.json();
+        const sheets = await fetchJsonWithTimeout(`${WS_API}?action=getSheets&_=${Date.now()}`);
         const listDiv = document.getElementById("wsSheetList");
         listDiv.innerHTML = "";
 
@@ -355,7 +386,11 @@
           listDiv.appendChild(card);
         });
       } catch (e) {
-        document.getElementById("wsSheetList").innerHTML = `<div class="loading" style="color:red;">শিট লোড হয়নি: ${esc(e.message)}</div>`;
+        document.getElementById("wsSheetList").innerHTML = `
+          <div class="err-box">
+            শিট লোড হয়নি: ${esc(e.message)}<br>
+            <button class="retry-btn" onclick="forceReloadCurrent()">আবার চেষ্টা করুন</button>
+          </div>`;
       }
     }
 
@@ -391,14 +426,17 @@
 
       document.getElementById("wsGridArea").innerHTML = `<div class="loading">${esc(name)} লোড হচ্ছে...</div>`;
       try {
-        const r = await fetch(`${WS_API}?action=getData&sheet=${encodeURIComponent(name)}&_=${Date.now()}`, { cache: "no-store" });
-        const data = await r.json();
+        const data = await fetchJsonWithTimeout(`${WS_API}?action=getData&sheet=${encodeURIComponent(name)}&_=${Date.now()}`);
         const cleaned = Array.isArray(data) ? cleanEmptyTrailingRows(data) : [];
         wsCache[name] = cleaned;
         currentWsMatrix = cleaned;
         renderWsRows();
       } catch (e) {
-        document.getElementById("wsGridArea").innerHTML = `<div class="loading" style="color:red;">ডেটা লোড হয়নি: ${esc(e.message)}</div>`;
+        document.getElementById("wsGridArea").innerHTML = `
+          <div class="err-box">
+            ডেটা লোড হয়নি: ${esc(e.message)}<br>
+            <button class="retry-btn" onclick="enterWsSheet('${esc(name)}')">আবার চেষ্টা করুন</button>
+          </div>`;
       }
     }
 
@@ -521,7 +559,6 @@
       }
     }
 
-    // শুরুতে Deposit Sheet লোড হবে
     initDeposit();
   </script>
 </body>
