@@ -8,11 +8,10 @@
     * { box-sizing: border-box; }
     body { margin: 0; padding-bottom: 34px; font-family: 'Segoe UI', Arial, sans-serif; background: #f2f5f8; color: #222; }
 
-    /* টপ বার ও মোড সুইচার */
-    .top-bar { background: #0d8a4f; color: #fff; padding: 10px 12px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .app-title { font-size: 15px; font-weight: 700; white-space: nowrap; }
-    .mode-switch { display: flex; gap: 6px; }
-    .mode-btn { border: 1px solid rgba(255,255,255,0.65); background: transparent; color: #fff; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    /* টপ বার: শুরুতেই Deposit এবং Working Summary বাটন */
+    .top-bar { background: #0d8a4f; color: #fff; padding: 9px 12px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: flex-start; align-items: center; }
+    .mode-switch { display: flex; gap: 8px; }
+    .mode-btn { border: 1px solid rgba(255,255,255,0.75); background: transparent; color: #fff; padding: 6px 13px; border-radius: 7px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .mode-btn.active { background: #fff; color: #0d8a4f; border-color: #fff; }
 
     /* Deposit Sheet স্টাইল */
@@ -73,7 +72,6 @@
 <body>
 
   <div class="top-bar">
-    <span class="app-title" id="mainHeaderTitle">Deposit Sheet 2026</span>
     <div class="mode-switch">
       <button class="mode-btn active" id="btnModeDeposit" onclick="switchMode('deposit')">Deposit</button>
       <button class="mode-btn" id="btnModeWS" onclick="switchMode('ws')">Working Summary</button>
@@ -169,14 +167,12 @@
         document.getElementById("btnModeWS").classList.remove("active");
         document.getElementById("depositSection").style.display = "block";
         document.getElementById("wsSection").style.display = "none";
-        document.getElementById("mainHeaderTitle").textContent = "Deposit Sheet 2026";
         if (!depositLoaded) initDeposit();
       } else {
         document.getElementById("btnModeWS").classList.add("active");
         document.getElementById("btnModeDeposit").classList.remove("active");
         document.getElementById("depositSection").style.display = "none";
         document.getElementById("wsSection").style.display = "block";
-        document.getElementById("mainHeaderTitle").textContent = "Working Summary 2026";
         if (!wsLoaded) initWorkingSummary();
       }
     }
@@ -429,100 +425,4 @@
         tbl += "<tr>";
         for (let cIdx = 0; cIdx < cols; cIdx++) {
           const cell = row[cIdx];
-          const val = (cell && typeof cell === "object") ? cell.v : (cell || "");
-          const locked = (cell && typeof cell === "object") ? Boolean(cell.locked) : false;
-          const rowNum = (cell && cell.r) ? cell.r : (rIdx + 1);
-          const colNum = (cell && cell.c) ? cell.c : (cIdx + 1);
-
-          if (locked) {
-            tbl += "<td class='locked-cell'>" + esc(val) + "</td>";
-          } else {
-            tbl += `<td class='edit-cell' data-r='${rowNum}' data-c='${colNum}' data-old='${esc(val)}' onclick='startWsEdit(this)' onblur='saveWsCell(this)' onkeydown='if(event.key==="Enter"){event.preventDefault();this.blur();}'>${esc(val)}</td>`;
-          }
-        }
-        tbl += "</tr>";
-      }
-
-      tbl += "</tbody></table>";
-      if (endRow < matrix.length) {
-        tbl += `<div class='more-wrap'><button class='more-btn' onclick='loadMoreWsRows()'>আরও রো দেখুন (${matrix.length - endRow}টি বাকি)</button></div>`;
-      }
-
-      document.getElementById("wsGridArea").innerHTML = tbl;
-    }
-
-    function loadMoreWsRows() {
-      wsVisibleLimit += 120;
-      renderWsRows();
-    }
-
-    function startWsEdit(td) {
-      if (td.getAttribute("contenteditable") === "true") return;
-      td.setAttribute("contenteditable", "true");
-      td.classList.add("editing-now");
-      td.focus();
-    }
-
-    function searchWsOutlet() {
-      const q = document.getElementById("wsSearchBox").value.trim().toLowerCase();
-      if (q && wsVisibleLimit < currentWsMatrix.length) {
-        wsVisibleLimit = currentWsMatrix.length;
-        renderWsRows();
-        document.getElementById("wsSearchBox").value = q;
-      }
-
-      const trs = document.querySelectorAll("#wsTable tbody tr");
-      trs.forEach(tr => {
-        if (!q) {
-          tr.classList.remove("hide", "match");
-          return;
-        }
-        const tds = tr.querySelectorAll("td");
-        const outletText = (
-          (tds[1] ? tds[1].textContent : "") + " " +
-          (tds[0] ? tds[0].textContent : "") + " " +
-          (tds[2] ? tds[2].textContent : "")
-        ).toLowerCase();
-
-        if (outletText.includes(q)) {
-          tr.classList.remove("hide");
-          tr.classList.add("match");
-        } else {
-          tr.classList.add("hide");
-          tr.classList.remove("match");
-        }
-      });
-    }
-
-    async function saveWsCell(td) {
-      td.removeAttribute("contenteditable");
-      td.classList.remove("editing-now");
-
-      const newVal = td.textContent.trim();
-      const oldVal = td.getAttribute("data-old") || "";
-      if (newVal === oldVal) return;
-
-      try {
-        await fetch(WS_API, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            sheet: currentWsSheet,
-            row: td.getAttribute("data-r"),
-            col: td.getAttribute("data-c"),
-            value: newVal
-          })
-        });
-        td.setAttribute("data-old", newVal);
-        delete wsCache[currentWsSheet];
-      } catch (_) {
-        td.textContent = oldVal;
-      }
-    }
-
-    // শুরুতে Deposit Sheet লোড হবে
-    initDeposit();
-  </script>
-</body>
-</html>
+          const val = (cell &&
