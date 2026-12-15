@@ -8,11 +8,51 @@
     * { box-sizing: border-box; }
     body { margin: 0; padding-bottom: 34px; font-family: 'Segoe UI', Arial, sans-serif; background: #f2f5f8; color: #222; }
 
-    .top-bar { background: #0d8a4f; color: #fff; padding: 9px 12px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .mode-switch { display: flex; gap: 8px; }
-    .mode-btn { border: 1px solid rgba(255,255,255,0.75); background: transparent; color: #fff; padding: 6px 13px; border-radius: 7px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    /* ফুল-স্ক্রিন Splash Screen */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #8ecae6;
+      z-index: 9999;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 0.35s ease;
+    }
+    #splashScreen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    #splashScreen.hide-splash {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* টপ বার */
+    .top-bar { background: #0d8a4f; color: #fff; padding: 9px 10px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .mode-switch { display: flex; gap: 6px; }
+    .mode-btn { border: 1px solid rgba(255,255,255,0.75); background: transparent; color: #fff; padding: 6px 11px; border-radius: 7px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .mode-btn.active { background: #fff; color: #0d8a4f; border-color: #fff; }
-    .reload-btn { border: 1px solid rgba(255,255,255,0.65); background: rgba(255,255,255,0.15); color: #fff; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+
+    .right-actions { display: flex; align-items: center; gap: 6px; }
+    .sheet-link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.65);
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .reload-btn { border: 1px solid rgba(255,255,255,0.65); background: rgba(255,255,255,0.15); color: #fff; padding: 5px 9px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 
     .date-tabs { display: flex; overflow-x: auto; background: #fff; padding: 8px 10px; gap: 8px; border-bottom: 1px solid #ddd; position: sticky; top: 44px; z-index: 90; }
     .date-btn { padding: 6px 13px; border: 1px solid #0d8a4f; background: #fff; color: #0d8a4f; border-radius: 20px; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
@@ -71,12 +111,20 @@
 </head>
 <body>
 
+  <!-- ফুল-স্ক্রিন Splash Screen -->
+  <div id="splashScreen">
+    <img src="https://sumon0167.github.io/DS-IC-WORK/Logo-Splash1.jpeg" alt="DS-IC-WORK" onerror="hideSplash()">
+  </div>
+
   <div class="top-bar">
     <div class="mode-switch">
       <button class="mode-btn active" id="btnModeDeposit" onclick="switchMode('deposit')">Deposit</button>
       <button class="mode-btn" id="btnModeWS" onclick="switchMode('ws')">Working Summary</button>
     </div>
-    <button class="reload-btn" onclick="forceReloadCurrent()">রিফ্রেশ</button>
+    <div class="right-actions">
+      <a class="sheet-link-btn" href="https://docs.google.com/spreadsheets/d/15D2SJ-AXVc3lFlXjDMQsO3hqKs1Gi8p-o0JmkdamA4E/edit?gid=0#gid=0" target="_blank" rel="noopener" title="Google Sheet খুলুন">⚙️</a>
+      <button class="reload-btn" onclick="forceReloadCurrent()">রিফ্রেশ</button>
+    </div>
   </div>
 
   <div id="depositSection">
@@ -84,7 +132,7 @@
       <span class="loading" style="padding:4px;">তারিখ লোড হচ্ছে...</span>
     </div>
     <div class="search-wrap">
-      <input type="text" id="depSearchBox" placeholder="আউটলেটের নাম দিয়ে খুঁজুন..." oninput="renderDepositFiltered()">
+      <input type="text" id="depSearchBox" placeholder="আউটলেট বা IC Name দিয়ে খুঁজুন..." oninput="renderDepositFiltered()">
     </div>
     <div id="outletList">
       <div class="loading">ডেটা লোড হচ্ছে...</div>
@@ -101,7 +149,7 @@
         <button class="back-sheets-btn" onclick="backToWsList()">← শিটসমূহ</button>
         <span class="active-sheet-label" id="wsActiveLabel"></span>
         <div class="search-box" style="flex:1;">
-          <input type="text" id="wsSearchBox" placeholder="আউটলেটের নাম দিয়ে খুঁজুন..." oninput="searchWsOutlet()">
+          <input type="text" id="wsSearchBox" placeholder="আউটলেট বা IC Name দিয়ে খুঁজুন..." oninput="searchWsOutlet()">
         </div>
       </div>
       <div class="grid-wrap">
@@ -143,6 +191,18 @@
     let wsVisibleLimit = 120;
     const wsCache = {};
 
+    function hideSplash() {
+      const sp = document.getElementById("splashScreen");
+      if (!sp || sp.classList.contains("hide-splash")) return;
+      sp.classList.add("hide-splash");
+      setTimeout(() => { sp.style.display = "none"; }, 380);
+    }
+
+    window.addEventListener("load", () => {
+      setTimeout(hideSplash, 1500);
+    });
+    setTimeout(hideSplash, 3000);
+
     function esc(s) {
       return String(s == null ? "" : s)
         .replace(/&/g, "&amp;")
@@ -169,7 +229,7 @@
         return await res.json();
       } catch (err) {
         if (err.name === "AbortError") {
-          throw new Error("সার্ভার থেকে সাড়া পেতে দেরি হচ্ছে");
+          throw new Error("সার্ভার থেকে সাড়া পেতে দেরি হচ্ছে");
         }
         throw err;
       } finally {
@@ -234,10 +294,10 @@
 
         await loadDepSheet(sheets[sheets.length - 1], tabsEl.lastChild);
       } catch (err) {
-        document.getElementById("dateTabs").innerHTML = `<span style="color:#b91c1c;">তারিখ লোড হয়নি</span>`;
+        document.getElementById("dateTabs").innerHTML = `<span style="color:#b91c1c;">তারিখ লোড হয়নি</span>`;
         document.getElementById("outletList").innerHTML = `
           <div class="err-box">
-            ডেটা লোড করতে সমস্যা হয়েছে: ${esc(err.message)}<br>
+            ডেটা লোড করতে সমস্যা হয়েছে: ${esc(err.message)}<br>
             <button class="retry-btn" onclick="forceReloadCurrent()">আবার চেষ্টা করুন</button>
           </div>`;
       }
@@ -263,7 +323,7 @@
       } catch (err) {
         document.getElementById("outletList").innerHTML = `
           <div class="err-box">
-            ${esc(sheetName)} লোড হয়নি: ${esc(err.message)}<br>
+            ${esc(sheetName)} লোড হয়নি: ${esc(err.message)}<br>
             <button class="retry-btn" onclick="loadDepSheet('${esc(sheetName)}', null, true)">আবার চেষ্টা করুন</button>
           </div>`;
       }
@@ -271,11 +331,15 @@
 
     function renderDepositFiltered() {
       const q = document.getElementById("depSearchBox").value.trim().toLowerCase();
-      const list = depRows.filter(item => item.outlet && item.outlet.toLowerCase().includes(q));
+      const list = depRows.filter(item => {
+        const outletMatch = item.outlet && item.outlet.toLowerCase().includes(q);
+        const icMatch = item.icName && item.icName.toLowerCase().includes(q);
+        return outletMatch || icMatch;
+      });
       const container = document.getElementById("outletList");
 
       if (!list.length) {
-        container.innerHTML = `<div class="loading">কোনো আউটলেট পাওয়া যায়নি</div>`;
+        container.innerHTML = `<div class="loading">কোনো আউটলেট বা IC পাওয়া যায়নি</div>`;
         return;
       }
 
@@ -374,7 +438,7 @@
         listDiv.innerHTML = "";
 
         if (!Array.isArray(sheets) || !sheets.length) {
-          listDiv.innerHTML = "<div class='loading'>কোনো শিট পাওয়া যায়নি</div>";
+          listDiv.innerHTML = "<div class='loading'>কোনো শিট পাওয়া যায়নি</div>";
           return;
         }
 
@@ -388,7 +452,7 @@
       } catch (e) {
         document.getElementById("wsSheetList").innerHTML = `
           <div class="err-box">
-            শিট লোড হয়নি: ${esc(e.message)}<br>
+            শিট লোড হয়নি: ${esc(e.message)}<br>
             <button class="retry-btn" onclick="forceReloadCurrent()">আবার চেষ্টা করুন</button>
           </div>`;
       }
@@ -434,7 +498,7 @@
       } catch (e) {
         document.getElementById("wsGridArea").innerHTML = `
           <div class="err-box">
-            ডেটা লোড হয়নি: ${esc(e.message)}<br>
+            ডেটা লোড হয়নি: ${esc(e.message)}<br>
             <button class="retry-btn" onclick="enterWsSheet('${esc(name)}')">আবার চেষ্টা করুন</button>
           </div>`;
       }
@@ -515,14 +579,9 @@
           tr.classList.remove("hide", "match");
           return;
         }
-        const tds = tr.querySelectorAll("td");
-        const outletText = (
-          (tds[1] ? tds[1].textContent : "") + " " +
-          (tds[0] ? tds[0].textContent : "") + " " +
-          (tds[2] ? tds[2].textContent : "")
-        ).toLowerCase();
-
-        if (outletText.includes(q)) {
+        // পুরো সারির যেকোনো কলাম (আউটলেট, IC Name, কোড ইত্যাদি) মিললেই দেখাবে
+        const rowText = tr.textContent.toLowerCase();
+        if (rowText.includes(q)) {
           tr.classList.remove("hide");
           tr.classList.add("match");
         } else {
