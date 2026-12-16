@@ -30,12 +30,55 @@
       pointer-events: none;
     }
 
-    .top-bar { background: #0d8a4f; color: #fff; padding: 9px 10px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .mode-switch { display: flex; gap: 6px; }
-    .mode-btn { border: 1px solid rgba(255,255,255,0.75); background: transparent; color: #fff; padding: 6px 11px; border-radius: 7px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    /* টপ বার: বামে বাটন, মাঝে লোগো, ডানে আপডেট ও ছোট রিফ্রেশ বাটন */
+    .top-bar {
+      background: #0d8a4f;
+      color: #fff;
+      padding: 7px 8px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      min-height: 46px;
+    }
+    .mode-switch { display: flex; gap: 5px; flex-shrink: 0; }
+    .mode-btn {
+      border: 1px solid rgba(255,255,255,0.75);
+      background: transparent;
+      color: #fff;
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
     .mode-btn.active { background: #fff; color: #0d8a4f; border-color: #fff; }
 
-    .right-actions { display: flex; align-items: center; gap: 6px; }
+    .center-logo-wrap {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-width: 0;
+      padding: 0 2px;
+    }
+    .center-logo-wrap img {
+      max-height: 28px;
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      background: #fff;
+      padding: 2px 5px;
+      border-radius: 5px;
+      display: block;
+    }
+
+    .right-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .sheet-link-btn {
       display: inline-flex;
       align-items: center;
@@ -44,15 +87,28 @@
       border: 1px solid rgba(255,255,255,0.65);
       background: rgba(255,255,255,0.16);
       color: #fff;
-      padding: 5px 9px;
-      border-radius: 6px;
-      font-size: 14px;
+      padding: 4px 7px;
+      border-radius: 5px;
+      font-size: 13px;
       line-height: 1;
       cursor: pointer;
     }
-    .reload-btn { border: 1px solid rgba(255,255,255,0.65); background: rgba(255,255,255,0.15); color: #fff; padding: 5px 9px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    /* রিফ্রেশ লেখা ছোট ও চাপানো স্টাইল */
+    .reload-btn {
+      border: 1px solid rgba(255,255,255,0.65);
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      padding: 4px 6px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      line-height: 1.1;
+      cursor: pointer;
+      white-space: nowrap;
+    }
 
-    .date-tabs { display: flex; overflow-x: auto; background: #fff; padding: 8px 10px; gap: 8px; border-bottom: 1px solid #ddd; position: sticky; top: 44px; z-index: 90; }
+    .date-tabs { display: flex; overflow-x: auto; background: #fff; padding: 8px 10px; gap: 8px; border-bottom: 1px solid #ddd; position: sticky; top: 46px; z-index: 90; }
     .date-btn { padding: 6px 13px; border: 1px solid #0d8a4f; background: #fff; color: #0d8a4f; border-radius: 20px; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .date-btn.active { background: #0d8a4f; color: #fff; }
 
@@ -118,6 +174,11 @@
       <button class="mode-btn active" id="btnModeDeposit" onclick="switchMode('deposit')">Deposit</button>
       <button class="mode-btn" id="btnModeWS" onclick="switchMode('ws')">Working Summary</button>
     </div>
+
+    <div class="center-logo-wrap">
+      <img src="https://sumon0167.github.io/DS-IC-WORK/unnamed.jpg" alt="Daily Shopping" onerror="this.style.display='none'">
+    </div>
+
     <div class="right-actions">
       <a class="sheet-link-btn" href="update.html" title="App Update">⚙️</a>
       <button class="reload-btn" onclick="forceReloadCurrent()">রিফ্রেশ</button>
