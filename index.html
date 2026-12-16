@@ -8,7 +8,6 @@
     * { box-sizing: border-box; }
     body { margin: 0; padding-bottom: 34px; font-family: 'Segoe UI', Arial, sans-serif; background: #f2f5f8; color: #222; }
 
-    /* ফুল-স্ক্রিন Splash Screen */
     #splashScreen {
       position: fixed;
       inset: 0;
@@ -31,7 +30,6 @@
       pointer-events: none;
     }
 
-    /* টপ বার */
     .top-bar { background: #0d8a4f; color: #fff; padding: 9px 10px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .mode-switch { display: flex; gap: 6px; }
     .mode-btn { border: 1px solid rgba(255,255,255,0.75); background: transparent; color: #fff; padding: 6px 11px; border-radius: 7px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
@@ -111,7 +109,6 @@
 </head>
 <body>
 
-  <!-- ফুল-স্ক্রিন Splash Screen -->
   <div id="splashScreen">
     <img src="https://sumon0167.github.io/DS-IC-WORK/Logo-Splash1.jpeg" alt="DS-IC-WORK" onerror="hideSplash()">
   </div>
@@ -122,7 +119,7 @@
       <button class="mode-btn" id="btnModeWS" onclick="switchMode('ws')">Working Summary</button>
     </div>
     <div class="right-actions">
-      <a class="sheet-link-btn" href="https://docs.google.com/spreadsheets/d/15D2SJ-AXVc3lFlXjDMQsO3hqKs1Gi8p-o0JmkdamA4E/edit?gid=0#gid=0" target="_blank" rel="noopener" title="Google Sheet খুলুন">⚙️</a>
+      <a class="sheet-link-btn" href="update.html" title="App Update">⚙️</a>
       <button class="reload-btn" onclick="forceReloadCurrent()">রিফ্রেশ</button>
     </div>
   </div>
@@ -267,7 +264,6 @@
       }
     }
 
-    // ---------- Deposit Sheet লজিক ----------
     async function initDeposit() {
       depositLoaded = true;
       document.getElementById("dateTabs").innerHTML = `<span class="loading" style="padding:4px;">তারিখ লোড হচ্ছে...</span>`;
@@ -427,7 +423,6 @@
       }
     }
 
-    // ---------- Working Summary 2026 লজিক ----------
     async function initWorkingSummary() {
       wsLoaded = true;
       document.getElementById("wsSheetList").innerHTML = `<div class="loading">শিট তালিকা লোড হচ্ছে...</div>`;
@@ -579,7 +574,6 @@
           tr.classList.remove("hide", "match");
           return;
         }
-        // পুরো সারির যেকোনো কলাম (আউটলেট, IC Name, কোড ইত্যাদি) মিললেই দেখাবে
         const rowText = tr.textContent.toLowerCase();
         if (rowText.includes(q)) {
           tr.classList.remove("hide");
