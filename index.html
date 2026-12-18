@@ -2,11 +2,20 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>DS-IC-WORK</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; padding-bottom: 34px; font-family: 'Segoe UI', Arial, sans-serif; background: #f2f5f8; color: #222; }
+    html, body {
+      margin: 0;
+      padding-bottom: 34px;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f2f5f8;
+      color: #222;
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+    }
 
     #splashScreen {
       position: fixed;
@@ -20,38 +29,31 @@
       align-items: center;
       transition: opacity 0.35s ease;
     }
-    #splashScreen img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    #splashScreen.hide-splash {
-      opacity: 0;
-      pointer-events: none;
-    }
+    #splashScreen img { width: 100%; height: 100%; object-fit: cover; }
+    #splashScreen.hide-splash { opacity: 0; pointer-events: none; }
 
-    /* টপ বার: বামে বাটন, মাঝে লোগো, ডানে আপডেট ও ছোট রিফ্রেশ বাটন */
+    /* টপ বার: সবুজ ব্যাকগ্রাউন্ডে চওড়া লোগো ও কমপ্যাক্ট বাটন */
     .top-bar {
       background: #0d8a4f;
       color: #fff;
-      padding: 7px 8px;
+      padding: 6px 8px;
       position: sticky;
       top: 0;
       z-index: 100;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       min-height: 46px;
     }
-    .mode-switch { display: flex; gap: 5px; flex-shrink: 0; }
+    .mode-switch { display: flex; gap: 4px; flex-shrink: 0; }
     .mode-btn {
       border: 1px solid rgba(255,255,255,0.75);
       background: transparent;
       color: #fff;
-      padding: 5px 9px;
+      padding: 5px 7px;
       border-radius: 6px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -65,20 +67,19 @@
       align-items: center;
       min-width: 0;
       padding: 0 2px;
+      background: transparent;
     }
     .center-logo-wrap img {
-      max-height: 28px;
-      max-width: 100%;
+      max-height: 34px;
       width: auto;
-      height: auto;
+      max-width: 100%;
       object-fit: contain;
-      background: #fff;
-      padding: 2px 5px;
-      border-radius: 5px;
+      background: transparent;
+      border-radius: 4px;
       display: block;
     }
 
-    .right-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .right-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .sheet-link-btn {
       display: inline-flex;
       align-items: center;
@@ -87,13 +88,12 @@
       border: 1px solid rgba(255,255,255,0.65);
       background: rgba(255,255,255,0.16);
       color: #fff;
-      padding: 4px 7px;
+      padding: 4px 6px;
       border-radius: 5px;
-      font-size: 13px;
+      font-size: 12.5px;
       line-height: 1;
       cursor: pointer;
     }
-    /* রিফ্রেশ লেখা ছোট ও চাপানো স্টাইল */
     .reload-btn {
       border: 1px solid rgba(255,255,255,0.65);
       background: rgba(255,255,255,0.15);
@@ -113,7 +113,15 @@
     .date-btn.active { background: #0d8a4f; color: #fff; }
 
     .search-wrap { padding: 10px 12px 4px; }
-    .search-wrap input { width: 100%; padding: 9px 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 13.5px; background: #fff; }
+    .search-wrap input,
+    #wsSearchBox {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px; /* অটো-জুম বন্ধ করতে 16px */
+      background: #fff;
+    }
 
     .card { background: #fff; margin: 8px 12px; padding: 12px; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .card-body-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px; flex: 1; min-width: 0; }
@@ -128,7 +136,7 @@
     .modal-title { margin: 0 0 12px; font-size: 16px; font-weight: 700; border-bottom: 1px solid #eee; padding-bottom: 8px; }
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 12px; font-weight: 600; color: #444; margin-bottom: 4px; }
-    .field input { width: 100%; padding: 8px 10px; border: 1px solid #bbb; border-radius: 6px; font-size: 14px; }
+    .field input { width: 100%; padding: 8px 10px; border: 1px solid #bbb; border-radius: 6px; font-size: 16px; }
     .modal-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
     .btn-cancel { padding: 8px 14px; border: 1px solid #ccc; background: #f5f5f5; border-radius: 6px; cursor: pointer; }
     .btn-save { padding: 8px 16px; border: none; background: #0d8a4f; color: #fff; font-weight: 600; border-radius: 6px; cursor: pointer; }
@@ -143,16 +151,56 @@
     .back-sheets-btn { background: #eef2f6; color: #111; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .active-sheet-label { font-size: 13px; font-weight: 700; color: #0d8a4f; white-space: nowrap; max-width: 105px; overflow: hidden; text-overflow: ellipsis; }
 
-    .grid-wrap { width: 100%; overflow: auto; max-height: calc(100vh - 155px); padding: 6px; -webkit-overflow-scrolling: touch; }
-    table { border-collapse: collapse; width: max-content; min-width: 100%; background: #fff; font-size: 12.5px; }
-    th, td { border: 1px solid #d1d5db; padding: 6px 8px; white-space: nowrap; text-align: left; }
+    .grid-wrap {
+      width: 100%;
+      overflow: auto;
+      max-height: calc(100vh - 155px);
+      padding: 6px;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+    }
+    table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; background: #fff; font-size: 12.5px; }
+    th, td { border-right: 1px solid #d1d5db; border-bottom: 1px solid #d1d5db; padding: 6px 8px; white-space: nowrap; text-align: left; background: #fff; }
+    tr:first-child th { border-top: 1px solid #d1d5db; }
+    th:first-child, td:first-child { border-left: 1px solid #d1d5db; }
     th { background: #e5e7eb; font-weight: 700; position: sticky; top: 0; z-index: 10; }
-    tr:nth-child(even) td { background: #fafafa; }
     tr.match td { background: #fef9c3 !important; }
     tr.hide { display: none; }
     td.edit-cell { background: #fff; cursor: pointer; min-width: 75px; }
-    td.editing-now { outline: 2px solid #0d8a4f; background: #f0fdf4 !important; cursor: text; }
+    td.editing-now { outline: 2px solid #0d8a4f; background: #f0fdf4 !important; cursor: text; font-size: 16px; }
     td.locked-cell { background: #f1f5f9; color: #64748b; }
+
+    /* Dec visiting plan: প্রথম ৩টি রো ও প্রথম ২টি কলাম লক */
+    .visiting-plan-table thead tr:nth-child(1) th { position: sticky; top: 0; z-index: 25; background: #e5e7eb; }
+    .visiting-plan-table tbody tr:nth-child(1) td { position: sticky; top: 31px; z-index: 15; background: #f1f5f9; font-weight: 600; }
+    .visiting-plan-table tbody tr:nth-child(2) td { position: sticky; top: 62px; z-index: 15; background: #f1f5f9; font-weight: 600; }
+
+    .visiting-plan-table th:nth-child(1),
+    .visiting-plan-table td:nth-child(1) {
+      position: sticky;
+      left: 0;
+      z-index: 20;
+      background: #f8fafc;
+      min-width: 48px;
+      max-width: 48px;
+    }
+    .visiting-plan-table th:nth-child(2),
+    .visiting-plan-table td:nth-child(2) {
+      position: sticky;
+      left: 48px; /* SL কলামের প্রস্থের সমান */
+      z-index: 20;
+      background: #f8fafc;
+      min-width: 115px;
+    }
+    .visiting-plan-table thead tr:nth-child(1) th:nth-child(1),
+    .visiting-plan-table thead tr:nth-child(1) th:nth-child(2),
+    .visiting-plan-table tbody tr:nth-child(1) td:nth-child(1),
+    .visiting-plan-table tbody tr:nth-child(1) td:nth-child(2),
+    .visiting-plan-table tbody tr:nth-child(2) td:nth-child(1),
+    .visiting-plan-table tbody tr:nth-child(2) td:nth-child(2) {
+      z-index: 35;
+      background: #e2e8f0;
+    }
 
     .more-wrap { padding: 10px; text-align: center; }
     .more-btn { background: #0d8a4f; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
@@ -249,16 +297,18 @@
     let wsVisibleLimit = 120;
     const wsCache = {};
 
+    // পিঞ্চ জুম সম্পূর্ণ ব্লক
+    document.addEventListener("gesturestart", e => e.preventDefault());
+    document.addEventListener("gesturechange", e => e.preventDefault());
+    document.addEventListener("gestureend", e => e.preventDefault());
+
     function hideSplash() {
       const sp = document.getElementById("splashScreen");
       if (!sp || sp.classList.contains("hide-splash")) return;
       sp.classList.add("hide-splash");
       setTimeout(() => { sp.style.display = "none"; }, 380);
     }
-
-    window.addEventListener("load", () => {
-      setTimeout(hideSplash, 1500);
-    });
+    window.addEventListener("load", () => setTimeout(hideSplash, 1500));
     setTimeout(hideSplash, 3000);
 
     function esc(s) {
@@ -268,17 +318,32 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
-
     function toNum(val) {
       const n = parseFloat((val || "").toString().replace(/,/g, "").replace(/%/g, "").trim());
       return isNaN(n) ? 0 : n;
     }
+    function fmtNum(n) { return Number(n || 0).toLocaleString("en-US"); }
 
-    function fmtNum(n) {
-      return Number(n || 0).toLocaleString("en-US");
+    function getAllowedPosDates(baseDate = new Date()) {
+      const offsets = [-2, -1, 0, 1];
+      const months = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+      return offsets.map(d => {
+        const dt = new Date(baseDate);
+        dt.setDate(dt.getDate() + d);
+        const day = dt.getDate();
+        const dd = String(day).padStart(2, "0");
+        const mon = months[dt.getMonth()];
+        const yy = String(dt.getFullYear()).slice(-2);
+        const yyyy = dt.getFullYear();
+        return [
+          `${dd}-${mon}-${yy}`, `${day}-${mon}-${yy}`,
+          `${dd}-${mon}-${yyyy}`, `${day}-${mon}-${yyyy}`,
+          `${dd}-${mon}`, `${day}-${mon}`
+        ];
+      }).flat();
     }
 
-    async function fetchJsonWithTimeout(url, timeoutMs = 15000) {
+    async function fetchJsonWithTimeout(url, timeoutMs = 40000) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
@@ -286,9 +351,7 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         return await res.json();
       } catch (err) {
-        if (err.name === "AbortError") {
-          throw new Error("সার্ভার থেকে সাড়া পেতে দেরি হচ্ছে");
-        }
+        if (err.name === "AbortError") throw new Error("সার্ভার থেকে সাড়া পেতে দেরি হচ্ছে");
         throw err;
       } finally {
         clearTimeout(timer);
@@ -331,7 +394,7 @@
       document.getElementById("outletList").innerHTML = `<div class="loading">ডেটা লোড হচ্ছে...</div>`;
 
       try {
-        const sheets = await fetchJsonWithTimeout(`${DEPOSIT_API}?action=getSheets&_t=${Date.now()}`);
+        const sheets = await fetchJsonWithTimeout(`${DEPOSIT_API}?action=getSheets&_t=${Date.now()}`, 20000);
         const tabsEl = document.getElementById("dateTabs");
         tabsEl.innerHTML = "";
 
@@ -353,10 +416,8 @@
       } catch (err) {
         document.getElementById("dateTabs").innerHTML = `<span style="color:#b91c1c;">তারিখ লোড হয়নি</span>`;
         document.getElementById("outletList").innerHTML = `
-          <div class="err-box">
-            ডেটা লোড করতে সমস্যা হয়েছে: ${esc(err.message)}<br>
-            <button class="retry-btn" onclick="forceReloadCurrent()">আবার চেষ্টা করুন</button>
-          </div>`;
+          <div class="err-box">ডেটা লোড করতে সমস্যা হয়েছে: ${esc(err.message)}<br>
+          <button class="retry-btn" onclick="forceReloadCurrent()">আবার চেষ্টা করুন</button></div>`;
       }
     }
 
@@ -373,28 +434,24 @@
 
       document.getElementById("outletList").innerHTML = `<div class="loading">${esc(sheetName)} এর ডেটা লোড হচ্ছে...</div>`;
       try {
-        const rows = await fetchJsonWithTimeout(`${DEPOSIT_API}?action=getData&sheet=${encodeURIComponent(sheetName)}&_t=${Date.now()}`);
+        const rows = await fetchJsonWithTimeout(`${DEPOSIT_API}?action=getData&sheet=${encodeURIComponent(sheetName)}&_t=${Date.now()}`, 25000);
         depCache[sheetName] = Array.isArray(rows) ? rows : [];
         depRows = depCache[sheetName];
         renderDepositFiltered();
       } catch (err) {
         document.getElementById("outletList").innerHTML = `
-          <div class="err-box">
-            ${esc(sheetName)} লোড হয়নি: ${esc(err.message)}<br>
-            <button class="retry-btn" onclick="loadDepSheet('${esc(sheetName)}', null, true)">আবার চেষ্টা করুন</button>
-          </div>`;
+          <div class="err-box">${esc(sheetName)} লোড হয়নি: ${esc(err.message)}<br>
+          <button class="retry-btn" onclick="loadDepSheet('${esc(sheetName)}', null, true)">আবার চেষ্টা করুন</button></div>`;
       }
     }
 
     function renderDepositFiltered() {
       const q = document.getElementById("depSearchBox").value.trim().toLowerCase();
-      const list = depRows.filter(item => {
-        const outletMatch = item.outlet && item.outlet.toLowerCase().includes(q);
-        const icMatch = item.icName && item.icName.toLowerCase().includes(q);
-        return outletMatch || icMatch;
-      });
+      const list = depRows.filter(item =>
+        (item.outlet && item.outlet.toLowerCase().includes(q)) ||
+        (item.icName && item.icName.toLowerCase().includes(q))
+      );
       const container = document.getElementById("outletList");
-
       if (!list.length) {
         container.innerHTML = `<div class="loading">কোনো আউটলেট বা IC পাওয়া যায়নি</div>`;
         return;
@@ -404,7 +461,6 @@
       list.forEach(item => {
         const pbVal = toNum(item.pb);
         const depVal = toNum(item.deposit);
-
         const apbShow = (item.apb && item.apb !== "-" && item.apb !== "0") ? item.apb : fmtNum(pbVal + depVal);
         const adpShow = (item.adp && item.adp !== "-" && item.adp !== "0") ? item.adp : fmtNum(depVal);
         const ratioShow = (item.ratio && item.ratio !== "0%" && item.ratio !== "-")
@@ -435,9 +491,7 @@
       });
     }
 
-    function cleanNum(val) {
-      return (val || "").toString().replace(/,/g, "").trim();
-    }
+    function cleanNum(val) { return (val || "").toString().replace(/,/g, "").trim(); }
 
     function openDepModal(item) {
       editingRowNum = item.row;
@@ -448,16 +502,12 @@
       document.getElementById("f_remarks").value = item.remarks || "";
       document.getElementById("editModal").style.display = "flex";
     }
-
-    function closeModal() {
-      document.getElementById("editModal").style.display = "none";
-    }
+    function closeModal() { document.getElementById("editModal").style.display = "none"; }
 
     async function saveDepositRow() {
       const btn = document.getElementById("saveBtn");
       btn.disabled = true;
       btn.textContent = "সেভ হচ্ছে...";
-
       const payload = {
         sheet: activeDepSheet,
         row: editingRowNum,
@@ -466,7 +516,6 @@
         mrHo: document.getElementById("f_mrHo").value,
         remarks: document.getElementById("f_remarks").value
       };
-
       try {
         await fetch(DEPOSIT_API, {
           method: "POST",
@@ -487,17 +536,14 @@
     async function initWorkingSummary() {
       wsLoaded = true;
       document.getElementById("wsSheetList").innerHTML = `<div class="loading">শিট তালিকা লোড হচ্ছে...</div>`;
-
       try {
-        const sheets = await fetchJsonWithTimeout(`${WS_API}?action=getSheets&_=${Date.now()}`);
+        const sheets = await fetchJsonWithTimeout(`${WS_API}?action=getSheets&_=${Date.now()}`, 20000);
         const listDiv = document.getElementById("wsSheetList");
         listDiv.innerHTML = "";
-
         if (!Array.isArray(sheets) || !sheets.length) {
           listDiv.innerHTML = "<div class='loading'>কোনো শিট পাওয়া যায়নি</div>";
           return;
         }
-
         sheets.forEach(name => {
           const card = document.createElement("div");
           card.className = "sheet-card";
@@ -507,10 +553,8 @@
         });
       } catch (e) {
         document.getElementById("wsSheetList").innerHTML = `
-          <div class="err-box">
-            শিট লোড হয়নি: ${esc(e.message)}<br>
-            <button class="retry-btn" onclick="forceReloadCurrent()">আবার চেষ্টা করুন</button>
-          </div>`;
+          <div class="err-box">শিট লোড হয়নি: ${esc(e.message)}<br>
+          <button class="retry-btn" onclick="forceReloadCurrent()">আবার চেষ্টা করুন</button></div>`;
       }
     }
 
@@ -546,17 +590,15 @@
 
       document.getElementById("wsGridArea").innerHTML = `<div class="loading">${esc(name)} লোড হচ্ছে...</div>`;
       try {
-        const data = await fetchJsonWithTimeout(`${WS_API}?action=getData&sheet=${encodeURIComponent(name)}&_=${Date.now()}`);
+        const data = await fetchJsonWithTimeout(`${WS_API}?action=getData&sheet=${encodeURIComponent(name)}&_=${Date.now()}`, 40000);
         const cleaned = Array.isArray(data) ? cleanEmptyTrailingRows(data) : [];
         wsCache[name] = cleaned;
         currentWsMatrix = cleaned;
         renderWsRows();
       } catch (e) {
         document.getElementById("wsGridArea").innerHTML = `
-          <div class="err-box">
-            ডেটা লোড হয়নি: ${esc(e.message)}<br>
-            <button class="retry-btn" onclick="enterWsSheet('${esc(name)}')">আবার চেষ্টা করুন</button>
-          </div>`;
+          <div class="err-box">ডেটা লোড হয়নি: ${esc(e.message)}<br>
+          <button class="retry-btn" onclick="enterWsSheet('${esc(name)}')">আবার চেষ্টা করুন</button></div>`;
       }
     }
 
@@ -569,12 +611,28 @@
 
       const matrix = data.map(row => Array.isArray(row) ? row : Object.values(row));
       let cols = 0;
-      for (let i = 0; i < matrix.length; i++) {
-        if (matrix[i].length > cols) cols = matrix[i].length;
+      for (let i = 0; i < matrix.length; i++) if (matrix[i].length > cols) cols = matrix[i].length;
+
+      const sheetLower = currentWsSheet.toLowerCase();
+      const isVisitingPlan = sheetLower.includes("visiting") || sheetLower.includes("plan");
+      const isPosCheck = sheetLower.includes("pos");
+
+      // POS Check.-এ শুধু গত ২ দিন, আজ ও আগামী ১ দিনের রো রাখা (Column A-এর তারিখ অনুযায়ী)
+      let bodyRows = matrix.slice(1);
+      if (isPosCheck) {
+        const allowedDates = getAllowedPosDates();
+        const filtered = bodyRows.filter((row, idx) => {
+          // প্রথম ১টি সাব-হেডার রো (Date, Outlet Name...) সবসময় রাখা
+          if (idx === 0) return true;
+          const dateVal = String((row[0] && typeof row[0] === "object") ? row[0].v : (row[0] || "")).trim().toLowerCase();
+          return allowedDates.some(d => dateVal.includes(d));
+        });
+        if (filtered.length > 1) bodyRows = filtered;
       }
 
-      const endRow = Math.min(matrix.length, wsVisibleLimit + 1);
-      let tbl = "<table id='wsTable'><thead><tr>";
+      const endRow = Math.min(bodyRows.length, wsVisibleLimit);
+      const tableClass = isVisitingPlan ? "visiting-plan-table" : "";
+      let tbl = `<table id='wsTable' class='${tableClass}'><thead><tr>`;
       const head = matrix[0] || [];
       for (let c = 0; c < cols; c++) {
         const hVal = (head[c] && typeof head[c] === "object") ? head[c].v : (head[c] || "");
@@ -582,14 +640,14 @@
       }
       tbl += "</tr></thead><tbody>";
 
-      for (let rIdx = 1; rIdx < endRow; rIdx++) {
-        const row = matrix[rIdx] || [];
+      for (let rIdx = 0; rIdx < endRow; rIdx++) {
+        const row = bodyRows[rIdx] || [];
         tbl += "<tr>";
         for (let cIdx = 0; cIdx < cols; cIdx++) {
           const cell = row[cIdx];
           const val = (cell && typeof cell === "object") ? cell.v : (cell || "");
           const locked = (cell && typeof cell === "object") ? Boolean(cell.locked) : false;
-          const rowNum = (cell && cell.r) ? cell.r : (rIdx + 1);
+          const rowNum = (cell && cell.r) ? cell.r : (rIdx + 2);
           const colNum = (cell && cell.c) ? cell.c : (cIdx + 1);
 
           if (locked) {
@@ -602,8 +660,8 @@
       }
 
       tbl += "</tbody></table>";
-      if (endRow < matrix.length) {
-        tbl += `<div class='more-wrap'><button class='more-btn' onclick='loadMoreWsRows()'>আরও রো দেখুন (${matrix.length - endRow}টি বাকি)</button></div>`;
+      if (endRow < bodyRows.length) {
+        tbl += `<div class='more-wrap'><button class='more-btn' onclick='loadMoreWsRows()'>আরও রো দেখুন (${bodyRows.length - endRow}টি বাকি)</button></div>`;
       }
 
       document.getElementById("wsGridArea").innerHTML = tbl;
@@ -628,15 +686,13 @@
         renderWsRows();
         document.getElementById("wsSearchBox").value = q;
       }
-
       const trs = document.querySelectorAll("#wsTable tbody tr");
       trs.forEach(tr => {
         if (!q) {
           tr.classList.remove("hide", "match");
           return;
         }
-        const rowText = tr.textContent.toLowerCase();
-        if (rowText.includes(q)) {
+        if (tr.textContent.toLowerCase().includes(q)) {
           tr.classList.remove("hide");
           tr.classList.add("match");
         } else {
@@ -649,7 +705,6 @@
     async function saveWsCell(td) {
       td.removeAttribute("contenteditable");
       td.classList.remove("editing-now");
-
       const newVal = td.textContent.trim();
       const oldVal = td.getAttribute("data-old") || "";
       if (newVal === oldVal) return;
