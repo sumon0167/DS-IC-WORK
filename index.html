@@ -8,7 +8,7 @@
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
-      padding-bottom: 34px;
+      padding-bottom: 18px;
       font-family: 'Segoe UI', Arial, sans-serif;
       background: #f2f5f8;
       color: #222;
@@ -119,7 +119,7 @@
       padding: 8px 12px;
       border: 1px solid #ccc;
       border-radius: 8px;
-      font-size: 16px; /* অটো-জুম বন্ধ করতে 16px */
+      font-size: 16px;
       background: #fff;
     }
 
@@ -147,33 +147,39 @@
     .arrow { color: #0d8a4f; font-weight: bold; font-size: 16px; }
 
     #wsDetailView { display: none; }
-    .sub-header { background: #fff; padding: 8px 12px; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; gap: 8px; }
-    .back-sheets-btn { background: #eef2f6; color: #111; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .active-sheet-label { font-size: 13px; font-weight: 700; color: #0d8a4f; white-space: nowrap; max-width: 105px; overflow: hidden; text-overflow: ellipsis; }
+    .sub-header { background: #fff; padding: 8px 10px; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; gap: 6px; }
+    .back-sheets-btn { background: #eef2f6; color: #111; border: 1px solid #cbd5e1; padding: 6px 9px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .active-sheet-label { font-size: 12.5px; font-weight: 700; color: #0d8a4f; white-space: nowrap; max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
 
     .grid-wrap {
       width: 100%;
       overflow: auto;
-      max-height: calc(100vh - 155px);
-      padding: 6px;
+      max-height: calc(100vh - 145px);
+      padding: 4px;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-x pan-y;
     }
-    table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; background: #fff; font-size: 12.5px; }
-    th, td { border-right: 1px solid #d1d5db; border-bottom: 1px solid #d1d5db; padding: 6px 8px; white-space: nowrap; text-align: left; background: #fff; }
+    table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; background: #fff; font-size: 12px; }
+    th, td { border-right: 1px solid #d1d5db; border-bottom: 1px solid #d1d5db; padding: 5px 6px; white-space: nowrap; text-align: left; background: #fff; }
     tr:first-child th { border-top: 1px solid #d1d5db; }
     th:first-child, td:first-child { border-left: 1px solid #d1d5db; }
     th { background: #e5e7eb; font-weight: 700; position: sticky; top: 0; z-index: 10; }
     tr.match td { background: #fef9c3 !important; }
     tr.hide { display: none; }
-    td.edit-cell { background: #fff; cursor: pointer; min-width: 75px; }
-    td.editing-now { outline: 2px solid #0d8a4f; background: #f0fdf4 !important; cursor: text; font-size: 16px; }
-    td.locked-cell { background: #f1f5f9; color: #64748b; }
+    td.edit-cell { background: #fff; cursor: pointer; min-width: 64px; font-size: 12.5px; line-height: 1.35; }
+    td.editing-now {
+      outline: 2px solid #0d8a4f;
+      background: #f0fdf4 !important;
+      cursor: text;
+      font-size: 16px;
+      padding: 6px 8px;
+    }
+    td.locked-cell { background: #f1f5f9; color: #475569; }
 
-    /* Dec visiting plan: প্রথম ৩টি রো ও প্রথম ২টি কলাম লক */
+    /* Dec visiting plan: প্রথম ৩টি রো ও প্রথম ২টি কলাম লক (মোবাইলের জন্য ন্যারো) */
     .visiting-plan-table thead tr:nth-child(1) th { position: sticky; top: 0; z-index: 25; background: #e5e7eb; }
-    .visiting-plan-table tbody tr:nth-child(1) td { position: sticky; top: 31px; z-index: 15; background: #f1f5f9; font-weight: 600; }
-    .visiting-plan-table tbody tr:nth-child(2) td { position: sticky; top: 62px; z-index: 15; background: #f1f5f9; font-weight: 600; }
+    .visiting-plan-table tbody tr:nth-child(1) td { position: sticky; top: 29px; z-index: 15; background: #f1f5f9; font-weight: 600; }
+    .visiting-plan-table tbody tr:nth-child(2) td { position: sticky; top: 58px; z-index: 15; background: #f1f5f9; font-weight: 600; }
 
     .visiting-plan-table th:nth-child(1),
     .visiting-plan-table td:nth-child(1) {
@@ -181,16 +187,28 @@
       left: 0;
       z-index: 20;
       background: #f8fafc;
-      min-width: 48px;
-      max-width: 48px;
+      min-width: 30px;
+      max-width: 30px;
+      width: 30px;
+      padding: 4px 3px;
+      text-align: center;
+      font-size: 11px;
+      border-right-color: transparent;
     }
     .visiting-plan-table th:nth-child(2),
     .visiting-plan-table td:nth-child(2) {
       position: sticky;
-      left: 48px; /* SL কলামের প্রস্থের সমান */
+      left: 30px;
       z-index: 20;
       background: #f8fafc;
-      min-width: 115px;
+      min-width: 78px;
+      max-width: 78px;
+      width: 78px;
+      padding: 4px 5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 11px;
+      box-shadow: 2px 0 4px rgba(0,0,0,0.06);
     }
     .visiting-plan-table thead tr:nth-child(1) th:nth-child(1),
     .visiting-plan-table thead tr:nth-child(1) th:nth-child(2),
@@ -202,13 +220,54 @@
       background: #e2e8f0;
     }
 
+    /* POS Check.: Date (Col 1) ও Outlet Name (Col 2) মার্চড লুকসহ লক ও ন্যারো */
+    .pos-check-table th:nth-child(1),
+    .pos-check-table td:nth-child(1) {
+      position: sticky;
+      left: 0;
+      z-index: 20;
+      background: #f1f5f9;
+      min-width: 58px;
+      max-width: 58px;
+      width: 58px;
+      padding: 5px 4px;
+      font-size: 10.5px;
+      border-right-color: transparent;
+      color: #334155;
+    }
+    .pos-check-table th:nth-child(2),
+    .pos-check-table td:nth-child(2) {
+      position: sticky;
+      left: 58px;
+      z-index: 20;
+      background: #f8fafc;
+      min-width: 88px;
+      max-width: 96px;
+      padding: 5px 5px;
+      font-size: 11px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 2px 0 4px rgba(0,0,0,0.08);
+    }
+    .pos-check-table thead tr:nth-child(1) th:nth-child(1),
+    .pos-check-table thead tr:nth-child(1) th:nth-child(2) {
+      z-index: 35;
+      background: #dbeafe;
+      color: #0f172a;
+    }
+    .pos-check-table tbody tr:nth-child(1) td:nth-child(1),
+    .pos-check-table tbody tr:nth-child(1) td:nth-child(2) {
+      z-index: 30;
+      background: #e2e8f0;
+    }
+
     .more-wrap { padding: 10px; text-align: center; }
     .more-btn { background: #0d8a4f; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
 
     .loading { text-align: center; padding: 25px; color: #555; font-size: 14px; }
     .err-box { text-align: center; padding: 20px; color: #b91c1c; font-size: 13.5px; }
     .retry-btn { margin-top: 10px; background: #0d8a4f; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; font-size: 13px; cursor: pointer; }
-    .corner-credit { position: fixed; right: 8px; bottom: 5px; font-size: 9.5px; color: #88929b; opacity: 0.85; pointer-events: none; z-index: 110; background: rgba(255,255,255,0.85); padding: 2px 6px; border-radius: 4px; }
   </style>
 </head>
 <body>
@@ -263,8 +322,6 @@
       </div>
     </div>
   </div>
-
-  <div class="corner-credit">created by: DS-IC-SUMON</div>
 
   <div class="modal-bg" id="editModal">
     <div class="modal-box">
@@ -617,12 +674,10 @@
       const isVisitingPlan = sheetLower.includes("visiting") || sheetLower.includes("plan");
       const isPosCheck = sheetLower.includes("pos");
 
-      // POS Check.-এ শুধু গত ২ দিন, আজ ও আগামী ১ দিনের রো রাখা (Column A-এর তারিখ অনুযায়ী)
       let bodyRows = matrix.slice(1);
       if (isPosCheck) {
         const allowedDates = getAllowedPosDates();
         const filtered = bodyRows.filter((row, idx) => {
-          // প্রথম ১টি সাব-হেডার রো (Date, Outlet Name...) সবসময় রাখা
           if (idx === 0) return true;
           const dateVal = String((row[0] && typeof row[0] === "object") ? row[0].v : (row[0] || "")).trim().toLowerCase();
           return allowedDates.some(d => dateVal.includes(d));
@@ -631,7 +686,7 @@
       }
 
       const endRow = Math.min(bodyRows.length, wsVisibleLimit);
-      const tableClass = isVisitingPlan ? "visiting-plan-table" : "";
+      const tableClass = isVisitingPlan ? "visiting-plan-table" : (isPosCheck ? "pos-check-table" : "");
       let tbl = `<table id='wsTable' class='${tableClass}'><thead><tr>`;
       const head = matrix[0] || [];
       for (let c = 0; c < cols; c++) {
