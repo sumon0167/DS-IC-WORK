@@ -32,7 +32,7 @@
     #splashScreen img { width: 100%; height: 100%; object-fit: cover; }
     #splashScreen.hide-splash { opacity: 0; pointer-events: none; }
 
-    /* টপ বার: সবুজ ব্যাকগ্রাউন্ডে চওড়া লোগো ও কমপ্যাক্ট বাটন */
+    /* টপ বার: সবুজ ব্যাকগ্রাউন্ডে ব্যাকগ্রাউন্ডহীন লোগো ও রিফ্রেশ বাটন */
     .top-bar {
       background: #0d8a4f;
       color: #fff;
@@ -43,7 +43,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
       min-height: 46px;
     }
     .mode-switch { display: flex; gap: 4px; flex-shrink: 0; }
@@ -66,7 +66,7 @@
       justify-content: center;
       align-items: center;
       min-width: 0;
-      padding: 0 2px;
+      padding: 0 4px;
       background: transparent;
     }
     .center-logo-wrap img {
@@ -74,35 +74,22 @@
       width: auto;
       max-width: 100%;
       object-fit: contain;
-      background: transparent;
-      border-radius: 4px;
+      background: transparent !important;
+      border: none;
+      border-radius: 0;
+      padding: 0;
       display: block;
     }
 
-    .right-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .sheet-link-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      border: 1px solid rgba(255,255,255,0.65);
+    .right-actions { display: flex; align-items: center; flex-shrink: 0; }
+    .reload-btn {
+      border: 1px solid rgba(255,255,255,0.75);
       background: rgba(255,255,255,0.16);
       color: #fff;
-      padding: 4px 6px;
-      border-radius: 5px;
-      font-size: 12.5px;
-      line-height: 1;
-      cursor: pointer;
-    }
-    .reload-btn {
-      border: 1px solid rgba(255,255,255,0.65);
-      background: rgba(255,255,255,0.15);
-      color: #fff;
-      padding: 4px 6px;
-      border-radius: 5px;
-      font-size: 10.5px;
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
       font-weight: 700;
-      letter-spacing: -0.3px;
       line-height: 1.1;
       cursor: pointer;
       white-space: nowrap;
@@ -283,11 +270,10 @@
     </div>
 
     <div class="center-logo-wrap">
-      <img src="https://sumon0167.github.io/DS-IC-WORK/unnamed.jpg" alt="Daily Shopping" onerror="this.style.display='none'">
+      <img src="https://sumon0167.github.io/DS-IC-WORK/unnamed.png" alt="Daily Shopping" onerror="this.style.display='none'">
     </div>
 
     <div class="right-actions">
-      <a class="sheet-link-btn" href="update.html" title="App Update">⚙️</a>
       <button class="reload-btn" onclick="forceReloadCurrent()">রিফ্রেশ</button>
     </div>
   </div>
@@ -354,7 +340,6 @@
     let wsVisibleLimit = 120;
     const wsCache = {};
 
-    // পিঞ্চ জুম সম্পূর্ণ ব্লক
     document.addEventListener("gesturestart", e => e.preventDefault());
     document.addEventListener("gesturechange", e => e.preventDefault());
     document.addEventListener("gestureend", e => e.preventDefault());
