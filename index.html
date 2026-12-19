@@ -573,9 +573,14 @@
       document.getElementById("wsGridArea").innerHTML = `<div class="loading">${esc(name)} লোড হচ্ছে...</div>`;
       try {
         const raw = await fetchJsonWithTimeout(`${WS_API}?action=getData&sheet=${encodeURIComponent(name)}&_=${Date.now()}`, 35000);
+        const isPartial = name.toLowerCase().includes("partial");
         const normalized = (raw && Array.isArray(raw.rows))
-          ? { rows: raw.rows, headerRows: Number(raw.headerRows || 1), lockCols: Number(raw.lockCols || 2) }
-          : { rows: Array.isArray(raw) ? raw : [], headerRows: 1, lockCols: 2 };
+          ? {
+              rows: raw.rows,
+              headerRows: isPartial ? 1 : Number(raw.headerRows || 1),
+              lockCols: Number(raw.lockCols || 2)
+            }
+          : { rows: Array.isArray(raw) ? raw : [], headerRows: isPartial ? 1 : 1, lockCols: 2 };
         wsCache[name] = normalized;
         currentWsPayload = normalized;
         renderWsRows();
@@ -598,7 +603,8 @@
         if (Array.isArray(rows[i]) && rows[i].length > cols) cols = rows[i].length;
       }
 
-      const hdrCount = Math.min(Math.max(headerRows, 1), rows.length);
+      const isPartial = currentWsSheet.toLowerCase().includes("partial");
+      const hdrCount = isPartial ? 1 : Math.min(Math.max(headerRows, 1), rows.length);
       const effectiveLockCols = Math.min(Math.max(lockCols, 0), 2);
 
       let tbl = `<table id='wsTable' class='bold-sheet-table'><tbody>`;
@@ -609,10 +615,11 @@
         for (let cIdx = 0; cIdx < cols; cIdx++) {
           const cell = row[cIdx];
           const val = (cell && typeof cell === "object") ? cell.v : (cell || "");
-          const locked = isHeaderRow || (cell && typeof cell === "object" ? Boolean(cell.locked) : cIdx < effectiveLockCols);
+          const isColLocked = cIdx < effectiveLockCols;
+          const locked = isHeaderRow || isColLocked;
           const rowNum = (cell && cell.r) ? cell.r : (rIdx + 1);
           const colNum = (cell && cell.c) ? cell.c : (cIdx + 1);
-          const lockClass = cIdx < effectiveLockCols ? ` lock-col-${cIdx}` : "";
+          const lockClass = isColLocked ? ` lock-col-${cIdx}` : "";
 
           if (locked) {
             tbl += `<td class='locked-cell${lockClass}'>${esc(val)}</td>`;
