@@ -602,16 +602,16 @@
         let rows = (raw && Array.isArray(raw.rows)) ? raw.rows : (Array.isArray(raw) ? raw : []);
         const hdrCount = isPartial ? 1 : (isPos ? 2 : Number((raw && raw.headerRows) || 1));
 
-        // Client-side backup filter for POS Check: only Yesterday, Today, Tomorrow
         if (isPos && rows.length > hdrCount) {
           const allowed = getAllowedPosDates();
           const head = rows.slice(0, hdrCount);
-          const body = rows.slice(hdrCount).filter(row => {
+          const body = rows.slice(hdrCount);
+          const matched = body.filter(row => {
             const cell = row && row[0];
             const dVal = String((cell && typeof cell === "object") ? cell.v : (cell || "")).trim().toLowerCase();
             return allowed.some(k => dVal.includes(k));
           });
-          rows = head.concat(body);
+          rows = head.concat(matched.length > 0 ? matched : body.slice(-30));
         }
 
         const normalized = {
