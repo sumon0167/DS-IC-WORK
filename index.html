@@ -210,8 +210,6 @@
       box-shadow: 2px 0 4px rgba(0, 0, 0, 0.08);
     }
 
-    .more-wrap { padding: 10px; text-align: center; }
-    .more-btn { background: #0d8a4f; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; }
     .loading { text-align: center; padding: 25px; color: #555; font-size: 14px; }
     .err-box { text-align: center; padding: 20px; color: #b91c1c; font-size: 13.5px; }
     .retry-btn { margin-top: 10px; background: #0d8a4f; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; font-size: 13px; cursor: pointer; }
@@ -285,7 +283,7 @@
 
   <script>
     const DEPOSIT_API = "https://script.google.com/macros/s/AKfycbwc4kQruvJlPIEsfdYzMCdt_Joe0wT8l51y3OFifVqo2WexWqojYGOFp4uMD1ICRfQyVQ/exec";
-    const WS_API = "https://script.google.com/macros/s/AKfycbz8-xhC95Lnha5nEaUNHSuyImQhuL99Y99Y4mL0f-TgCdIchUUFYzst_vkUKdHTn90vqw/exec";
+    const WS_API = "https://script.google.com/macros/s/AKfycbxXX0L9H91IxjYu9wS6qu0s_Z2x1HDP4F1WCHviONPbuxPVE_Gjk1dN7GOOC2jQRxhPqA/exec";
 
     let currentMode = "deposit";
     let depositLoaded = false;
@@ -296,7 +294,7 @@
     const depCache = {};
 
     let currentWsSheet = "";
-    let currentWsPayload = { rows: [], headerRows: 1, lockCols: 0 };
+    let currentWsPayload = { rows: [], headerRows: 1, lockCols: 2 };
     const wsCache = {};
 
     function hideSplash() {
