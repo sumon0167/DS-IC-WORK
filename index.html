@@ -384,14 +384,29 @@
           document.getElementById("outletList").innerHTML = "";
           return;
         }
+
+        const now = new Date();
+        const months = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+        const dd = String(now.getDate()).padStart(2, "0");
+        const mon = months[now.getMonth()];
+        const todayKeys = [`${dd}-${mon}`, `${now.getDate()}-${mon}`];
+
+        let targetIdx = sheets.length - 1;
+        const foundIdx = sheets.findIndex(name => {
+          const n = String(name || "").toLowerCase();
+          return todayKeys.some(k => n.includes(k));
+        });
+        if (foundIdx !== -1) targetIdx = foundIdx;
+
         sheets.forEach((name, index) => {
           const btn = document.createElement("button");
-          btn.className = "date-btn" + (index === sheets.length - 1 ? " active" : "");
+          btn.className = "date-btn" + (index === targetIdx ? " active" : "");
           btn.textContent = name;
           btn.onclick = () => loadDepSheet(name, btn);
           tabsEl.appendChild(btn);
         });
-        await loadDepSheet(sheets[sheets.length - 1], tabsEl.lastChild);
+
+        await loadDepSheet(sheets[targetIdx], tabsEl.children[targetIdx]);
       } catch (err) {
         document.getElementById("dateTabs").innerHTML = `<span style="color:#b91c1c;">তারিখ লোড হয়নি</span>`;
         document.getElementById("outletList").innerHTML = `
