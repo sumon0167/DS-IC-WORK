@@ -198,7 +198,7 @@
       font-weight: 700;
     }
 
-    /* কলাম-১ ও কলাম-২ ন্যারো লক (JS দিয়ে sticky top/left সেট হয়) */
+    /* কলাম-১ ও কলাম-২ ন্যারো লক (JS দিয়ে sticky top/left সেট হয়) */
     .bold-sheet-table td.lock-col-0,
     .bold-sheet-table th.lock-col-0 {
       position: sticky;
@@ -309,7 +309,7 @@
 
   <script>
     const DEPOSIT_API = "https://script.google.com/macros/s/AKfycbwc4kQruvJlPIEsfdYzMCdt_Joe0wT8l51y3OFifVqo2WexWqojYGOFp4uMD1ICRfQyVQ/exec";
-    const WS_API = "https://script.google.com/macros/s/AKfycbwFTdAnDeKrJ7u1thhYkg20TLP-mj9CIH7mA2RNG9lLvSe9s6gPFwtmE1dW0lOIvN_GgA/exec";
+    const WS_API = "https://script.google.com/macros/s/AKfycbz8-xhC95Lnha5nEaUNHSuyImQhuL99Y99Y4mL0f-TgCdIchUUFYzst_vkUKdHTn90vqw/exec";
 
     let currentMode = "deposit";
     let depositLoaded = false;
@@ -715,91 +715,4 @@
           td.style.top = `${topAcc}px`;
           td.style.zIndex = cIdx < effectiveLockCols ? 35 : 25;
         });
-        topAcc += rowHeights[h];
-      }
-
-      const col0Width = effectiveLockCols >= 1
-        ? (table.rows[0]?.cells[0]?.getBoundingClientRect().width || (table.classList.contains("pos-mode") ? 58 : 44))
-        : 0;
-
-      for (let r = hdrCount; r < table.rows.length; r++) {
-        const cells = table.rows[r].cells;
-        if (effectiveLockCols >= 1 && cells[0]) {
-          cells[0].style.position = "sticky";
-          cells[0].style.left = "0px";
-          cells[0].style.zIndex = 15;
-        }
-        if (effectiveLockCols >= 2 && cells[1]) {
-          cells[1].style.position = "sticky";
-          cells[1].style.left = `${col0Width}px`;
-          cells[1].style.zIndex = 15;
-        }
-      }
-    }
-
-    function loadMoreWsRows() {
-      wsVisibleLimit += 120;
-      renderWsRows();
-    }
-
-    function startWsEdit(td) {
-      if (td.getAttribute("contenteditable") === "true") return;
-      td.setAttribute("contenteditable", "true");
-      td.classList.add("editing-now");
-      td.focus();
-    }
-
-    function searchWsOutlet() {
-      const q = document.getElementById("wsSearchBox").value.trim().toLowerCase();
-      const totalRows = (currentWsPayload.rows || []).length;
-      if (q && wsVisibleLimit < totalRows) {
-        wsVisibleLimit = totalRows;
-        renderWsRows();
-        document.getElementById("wsSearchBox").value = q;
-      }
-      const trs = document.querySelectorAll("#wsTable tbody tr.data-row");
-      trs.forEach(tr => {
-        if (!q) {
-          tr.classList.remove("hide", "match");
-          return;
-        }
-        if (tr.textContent.toLowerCase().includes(q)) {
-          tr.classList.remove("hide");
-          tr.classList.add("match");
-        } else {
-          tr.classList.add("hide");
-          tr.classList.remove("match");
-        }
-      });
-    }
-
-    async function saveWsCell(td) {
-      td.removeAttribute("contenteditable");
-      td.classList.remove("editing-now");
-      const newVal = td.textContent.trim();
-      const oldVal = td.getAttribute("data-old") || "";
-      if (newVal === oldVal) return;
-
-      try {
-        await fetch(WS_API, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            sheet: currentWsSheet,
-            row: td.getAttribute("data-r"),
-            col: td.getAttribute("data-c"),
-            value: newVal
-          })
-        });
-        td.setAttribute("data-old", newVal);
-        delete wsCache[currentWsSheet];
-      } catch (_) {
-        td.textContent = oldVal;
-      }
-    }
-
-    initDeposit();
-  </script>
-</body>
-</html>
+        topAcc += row
