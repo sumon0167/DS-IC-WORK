@@ -113,37 +113,33 @@ function doPost(e) {
 
 Working summary app script
 
+const SHEET_RULES = [
+  { key: "Wrong MRR",       headerRows: 2, lockCols: 2, startAfterRow: 0,    maxRows: 0   },
+  { key: "manual",          headerRows: 2, lockCols: 2, startAfterRow: 0,    maxRows: 0   },
+  { key: "Daily Cash Checking",      headerRows: 2, lockCols: 2, startAfterRow: 3000, maxRows: 300 },
+  { key: "Partial Inventory",         headerRows: 2, lockCols: 2, startAfterRow: 5100, maxRows: 300 },
+  { key: "IC Name",         headerRows: 1, lockCols: 2, startAfterRow: 0,    maxRows: 0   },
+  { key: "TI TO MRR",       headerRows: 2, lockCols: 2, startAfterRow: 0,    maxRows: 0   },
+  { key: "Damage & Expire",    headerRows: 2, lockCols: 2, startAfterRow: 0,    maxRows: 0   },
+  { key: "DS RTV",          headerRows: 2, lockCols: 2, startAfterRow: 0,    maxRows: 0   },
+  { key: "Negative Stock",  headerRows: 3, lockCols: 2, startAfterRow: 0,    maxRows: 0   }
+];
+
 function doGet(e) {
-  const action = (e.parameter.action || "").trim();
+  const action = String((e && e.parameter && e.parameter.action) || "").trim();
   const ss = SpreadsheetApp.getActiveSpreadsheet();
 
   if (action === "getSheets") {
-    const names = ss.getSheets().map(s => s.getName());
-    return jsonResponse(names);
+    return jsonResponse(ss.getSheets().map(s => s.getName()));
   }
 
   if (action === "getData") {
-    const sheetName = (e.parameter.sheet || "").trim();
+    const sheetName = String((e && e.parameter && e.parameter.sheet) || "").trim();
     const sheet = ss.getSheetByName(sheetName);
-    if (!sheet) return jsonResponse([]);
+    if (!sheet) return jsonResponse({ error: "Sheet not found", rows: [] });
 
-    const lower = sheetName.toLowerCase();
-
-    if (lower.includes("pos")) {
-      return jsonResponse(getPosCheckLast4Days(sheet));
-    }
-    if (lower.includes("daily cash")) {
-      return jsonResponse(getRecentFilledRows(sheet, 2, 200, [0, 1])); // হেডার রো ২, শেষের ২০০টি রো
-    }
-    if (lower.includes("partial")) {
-      return jsonResponse(getRecentFilledRows(sheet, 1, 250, [0, 1])); // হেডার রো ১, শেষের ২৫০টি রো
-    }
-    if (lower.includes("wrong mrr") || lower.includes("ti to mrr") || lower.includes("manual")) {
-      return jsonResponse(getStandardSheetWithHeaderRow(sheet, 2, [0, 1])); // ২ নম্বর রো আসল হেডার
-    }
-
-    // বাকি সব শিট (যেমন Dec visiting plan)
-    return jsonResponse(getStandardSheetWithHeaderRow(sheet, 1, []));
+    const rule = findRule(sheetName);
+    return jsonResponse(buildSheetPayload(sheet, rule));
   }
 
   return jsonResponse({ error: "Invalid action" });
@@ -151,13 +147,16 @@ function doGet(e) {
 
 function doPost(e) {
   try {
-    const data = JSON.parse(e.postData.contents);
+    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
+    const data = JSON.parse(raw);
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sheet = ss.getSheetByName(data.sheet);
+    const sheet = ss.getSheetByName(String(data.sheet || "").trim());
     if (!sheet) return jsonResponse({ ok: false, error: "Sheet not found" });
 
     const row = Number(data.row);
     const col = Number(data.col);
+    if (!row || !col) return jsonResponse({ ok: false, error: "Invalid row/col" });
+
     sheet.getRange(row, col).setValue(data.value);
     return jsonResponse({ ok: true });
   } catch (err) {
@@ -165,101 +164,90 @@ function doPost(e) {
   }
 }
 
-function jsonResponse(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
+function normalizeName(name) {
+  return String(name || "")
+    .toLowerCase()
+    .replace(/&/g, " ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 }
 
-// POS Check.: গত ২ দিন, আজ, আগামী ১ দিন
-function getPosCheckLast4Days(sheet) {
-  const lastRow = sheet.getLastRow();
-  const lastCol = sheet.getLastColumn();
-  if (lastRow < 2) return [];
-
-  const headers = sheet.getRange(1, 1, 2, lastCol).getDisplayValues();
-  const fetchCount = Math.min(lastRow - 2, 6000);
-  const startRow = Math.max(3, lastRow - fetchCount + 1);
-  const data = sheet.getRange(startRow, 1, lastRow - startRow + 1, lastCol).getDisplayValues();
-
-  const tz = Session.getScriptTimeZone() || "Asia/Dhaka";
-  const allowed = {};
-  [-2, -1, 0, 1].forEach(offset => {
-    const d = new Date();
-    d.setDate(d.getDate() + offset);
-    allowed[Utilities.formatDate(d, tz, "dd-MMM-yy").toLowerCase()] = true;
-    allowed[Utilities.formatDate(d, tz, "d-MMM-yy").toLowerCase()] = true;
-    allowed[Utilities.formatDate(d, tz, "dd-MMM-yyyy").toLowerCase()] = true;
-  });
-
-  const result = [];
-  headers.forEach((row, rIdx) => {
-    result.push(row.map((v, cIdx) => ({ v: v, r: rIdx + 1, c: cIdx + 1, locked: true })));
-  });
-
-  data.forEach((row, i) => {
-    const dateStr = String(row[0] || "").trim().toLowerCase();
-    if (allowed[dateStr]) {
-      const actualRow = startRow + i;
-      result.push(row.map((v, cIdx) => ({
-        v: v,
-        r: actualRow,
-        c: cIdx + 1,
-        locked: (cIdx === 0 || cIdx === 1 || cIdx === 9 || cIdx === 10)
-      })));
+function findRule(sheetName) {
+  const norm = normalizeName(sheetName);
+  for (let i = 0; i < SHEET_RULES.length; i++) {
+    if (norm.indexOf(SHEET_RULES[i].key) !== -1) {
+      return SHEET_RULES[i];
     }
-  });
-
-  return result;
+  }
+  return { key: "default", headerRows: 1, lockCols: 0, startAfterRow: 0, maxRows: 0 };
 }
 
-// বড় শিটের (Daily Cash Checking, Partial Inventory) জন্য শেষের ভরাট রো পাঠানো
-function getRecentFilledRows(sheet, headerRowNum, maxRows, lockedCols) {
+function buildSheetPayload(sheet, rule) {
   const lastRow = sheet.getLastRow();
   const lastCol = sheet.getLastColumn();
-  if (lastRow < headerRowNum) return [];
+  if (lastRow === 0 || lastCol === 0) {
+    return {
+      sheet: sheet.getName(),
+      ruleKey: rule.key,
+      headerRows: rule.headerRows,
+      lockCols: rule.lockCols,
+      startAfterRow: rule.startAfterRow,
+      rows: []
+    };
+  }
 
-  const header = sheet.getRange(headerRowNum, 1, 1, lastCol).getDisplayValues()[0];
-  const result = [
-    header.map((v, cIdx) => ({ v: v, r: headerRowNum, c: cIdx + 1, locked: true }))
-  ];
+  const headerCount = Math.min(rule.headerRows, lastRow);
+  const headers = sheet.getRange(1, 1, headerCount, lastCol).getDisplayValues();
 
-  const dataStart = headerRowNum + 1;
-  if (lastRow < dataStart) return result;
-
-  const fetchStart = Math.max(dataStart, lastRow - 1500);
-  const raw = sheet.getRange(fetchStart, 1, lastRow - fetchStart + 1, lastCol).getDisplayValues();
-
-  const filled = [];
-  for (let i = raw.length - 1; i >= 0 && filled.length < maxRows; i--) {
-    const row = raw[i];
-    // Outlet Name (Col B / index 1) ফাঁকা থাকলে বাদ (ফর্মুলার 0 রো স্কিপ করার জন্য)
-    if (String(row[1] || "").trim() === "") continue;
-    const actualRow = fetchStart + i;
-    filled.push(row.map((v, cIdx) => ({
+  const rows = [];
+  for (let r = 0; r < headers.length; r++) {
+    rows.push(headers[r].map((v, c) => ({
       v: v,
-      r: actualRow,
-      c: cIdx + 1,
-      locked: lockedCols.indexOf(cIdx) !== -1
+      r: r + 1,
+      c: c + 1,
+      locked: true,
+      isHeader: true
     })));
   }
 
-  return result.concat(filled);
+  const minDataRow = Math.max(headerCount + 1, (rule.startAfterRow || 0) + 1);
+  if (lastRow >= minDataRow) {
+    const totalAvailable = lastRow - minDataRow + 1;
+    const readStart = (rule.maxRows && totalAvailable > rule.maxRows)
+      ? (lastRow - rule.maxRows + 1)
+      : minDataRow;
+    const readCount = lastRow - readStart + 1;
+
+    const data = sheet.getRange(readStart, 1, readCount, lastCol).getDisplayValues();
+    for (let i = 0; i < data.length; i++) {
+      const actualRow = readStart + i;
+      const rowVals = data[i];
+      const hasAnyValue = rowVals.some(cell => String(cell || "").trim() !== "");
+      if (!hasAnyValue) continue;
+
+      rows.push(rowVals.map((v, c) => ({
+        v: v,
+        r: actualRow,
+        c: c + 1,
+        locked: c < rule.lockCols,
+        isHeader: false
+      })));
+    }
+  }
+
+  return {
+    sheet: sheet.getName(),
+    ruleKey: rule.key,
+    headerRows: rule.headerRows,
+    lockCols: rule.lockCols,
+    startAfterRow: rule.startAfterRow,
+    rows: rows
+  };
 }
 
-// Wrong MRR, Manual ও অন্যান্য সাধারণ শিট
-function getStandardSheetWithHeaderRow(sheet, headerRowNum, lockedCols) {
-  const lastRow = sheet.getLastRow();
-  const lastCol = sheet.getLastColumn();
-  if (lastRow < headerRowNum) return [];
-
-  const raw = sheet.getRange(headerRowNum, 1, lastRow - headerRowNum + 1, lastCol).getDisplayValues();
-  return raw.map((row, rIdx) => {
-    const actualRow = headerRowNum + rIdx;
-    return row.map((v, cIdx) => ({
-      v: v,
-      r: actualRow,
-      c: cIdx + 1,
-      locked: rIdx === 0 || lockedCols.indexOf(cIdx) !== -1
-    }));
-  });
+function jsonResponse(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
 }
+
