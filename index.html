@@ -27,12 +27,12 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.25s ease;
+      cursor: pointer;
     }
     #splashScreen img { width: 100%; height: 100%; object-fit: cover; }
     #splashScreen.hide-splash { opacity: 0; pointer-events: none; }
 
-    /* টপ বার: সবুজ ব্যাকগ্রাউন্ডে ব্যাকগ্রাউন্ডহীন লোগো ও রিফ্রেশ বাটন */
     .top-bar {
       background: #0d8a4f;
       color: #fff;
@@ -76,8 +76,6 @@
       object-fit: contain;
       background: transparent !important;
       border: none;
-      border-radius: 0;
-      padding: 0;
       display: block;
     }
 
@@ -146,112 +144,74 @@
       -webkit-overflow-scrolling: touch;
       touch-action: pan-x pan-y;
     }
-    table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; background: #fff; font-size: 12px; }
-    th, td { border-right: 1px solid #d1d5db; border-bottom: 1px solid #d1d5db; padding: 5px 6px; white-space: nowrap; text-align: left; background: #fff; }
-    tr:first-child th { border-top: 1px solid #d1d5db; }
-    th:first-child, td:first-child { border-left: 1px solid #d1d5db; }
-    th { background: #e5e7eb; font-weight: 700; position: sticky; top: 0; z-index: 10; }
-    tr.match td { background: #fef9c3 !important; }
-    tr.hide { display: none; }
-    td.edit-cell { background: #fff; cursor: pointer; min-width: 64px; font-size: 12.5px; line-height: 1.35; }
-    td.editing-now {
+
+    table.bold-sheet-table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: max-content;
+      min-width: 100%;
+      background: #fff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .bold-sheet-table th,
+    .bold-sheet-table td {
+      border-right: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 5px 6px;
+      white-space: nowrap;
+      text-align: left;
+      background: #fff;
+      font-weight: 700;
+    }
+    .bold-sheet-table tr.hdr-row td {
+      background: #e2e8f0;
+      color: #0f172a;
+      font-weight: 800;
+    }
+    .bold-sheet-table tr.match td { background: #fef9c3 !important; }
+    .bold-sheet-table tr.hide { display: none; }
+
+    .bold-sheet-table td.edit-cell {
+      background: #fff;
+      cursor: pointer;
+      min-width: 68px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .bold-sheet-table td.editing-now {
       outline: 2px solid #0d8a4f;
       background: #f0fdf4 !important;
       cursor: text;
       font-size: 16px;
       padding: 6px 8px;
     }
-    td.locked-cell { background: #f1f5f9; color: #475569; }
+    .bold-sheet-table td.locked-cell {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+    }
 
-    /* Dec visiting plan: প্রথম ৩টি রো ও প্রথম ২টি কলাম লক (মোবাইলের জন্য ন্যারো) */
-    .visiting-plan-table thead tr:nth-child(1) th { position: sticky; top: 0; z-index: 25; background: #e5e7eb; }
-    .visiting-plan-table tbody tr:nth-child(1) td { position: sticky; top: 29px; z-index: 15; background: #f1f5f9; font-weight: 600; }
-    .visiting-plan-table tbody tr:nth-child(2) td { position: sticky; top: 58px; z-index: 15; background: #f1f5f9; font-weight: 600; }
-
-    .visiting-plan-table th:nth-child(1),
-    .visiting-plan-table td:nth-child(1) {
-      position: sticky;
-      left: 0;
-      z-index: 20;
-      background: #f8fafc;
-      min-width: 30px;
-      max-width: 30px;
-      width: 30px;
+    .bold-sheet-table td.lock-col-0 {
+      min-width: 44px;
+      max-width: 58px;
       padding: 4px 3px;
       text-align: center;
-      font-size: 11px;
+      font-size: 10.5px;
       border-right-color: transparent;
     }
-    .visiting-plan-table th:nth-child(2),
-    .visiting-plan-table td:nth-child(2) {
-      position: sticky;
-      left: 30px;
-      z-index: 20;
-      background: #f8fafc;
-      min-width: 78px;
-      max-width: 78px;
-      width: 78px;
+    .bold-sheet-table td.lock-col-1 {
+      min-width: 82px;
+      max-width: 104px;
       padding: 4px 5px;
       overflow: hidden;
       text-overflow: ellipsis;
       font-size: 11px;
-      box-shadow: 2px 0 4px rgba(0,0,0,0.06);
-    }
-    .visiting-plan-table thead tr:nth-child(1) th:nth-child(1),
-    .visiting-plan-table thead tr:nth-child(1) th:nth-child(2),
-    .visiting-plan-table tbody tr:nth-child(1) td:nth-child(1),
-    .visiting-plan-table tbody tr:nth-child(1) td:nth-child(2),
-    .visiting-plan-table tbody tr:nth-child(2) td:nth-child(1),
-    .visiting-plan-table tbody tr:nth-child(2) td:nth-child(2) {
-      z-index: 35;
-      background: #e2e8f0;
-    }
-
-    /* POS Check.: Date (Col 1) ও Outlet Name (Col 2) মার্চড লুকসহ লক ও ন্যারো */
-    .pos-check-table th:nth-child(1),
-    .pos-check-table td:nth-child(1) {
-      position: sticky;
-      left: 0;
-      z-index: 20;
-      background: #f1f5f9;
-      min-width: 58px;
-      max-width: 58px;
-      width: 58px;
-      padding: 5px 4px;
-      font-size: 10.5px;
-      border-right-color: transparent;
-      color: #334155;
-    }
-    .pos-check-table th:nth-child(2),
-    .pos-check-table td:nth-child(2) {
-      position: sticky;
-      left: 58px;
-      z-index: 20;
-      background: #f8fafc;
-      min-width: 88px;
-      max-width: 96px;
-      padding: 5px 5px;
-      font-size: 11px;
-      font-weight: 600;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      box-shadow: 2px 0 4px rgba(0,0,0,0.08);
-    }
-    .pos-check-table thead tr:nth-child(1) th:nth-child(1),
-    .pos-check-table thead tr:nth-child(1) th:nth-child(2) {
-      z-index: 35;
-      background: #dbeafe;
-      color: #0f172a;
-    }
-    .pos-check-table tbody tr:nth-child(1) td:nth-child(1),
-    .pos-check-table tbody tr:nth-child(1) td:nth-child(2) {
-      z-index: 30;
-      background: #e2e8f0;
+      box-shadow: 2px 0 4px rgba(0, 0, 0, 0.08);
     }
 
     .more-wrap { padding: 10px; text-align: center; }
-    .more-btn { background: #0d8a4f; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
-
+    .more-btn { background: #0d8a4f; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; }
     .loading { text-align: center; padding: 25px; color: #555; font-size: 14px; }
     .err-box { text-align: center; padding: 20px; color: #b91c1c; font-size: 13.5px; }
     .retry-btn { margin-top: 10px; background: #0d8a4f; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; font-size: 13px; cursor: pointer; }
@@ -259,7 +219,7 @@
 </head>
 <body>
 
-  <div id="splashScreen">
+  <div id="splashScreen" onclick="hideSplash()">
     <img src="https://sumon0167.github.io/DS-IC-WORK/Logo-Splash1.jpeg" alt="DS-IC-WORK" onerror="hideSplash()">
   </div>
 
@@ -325,7 +285,7 @@
 
   <script>
     const DEPOSIT_API = "https://script.google.com/macros/s/AKfycbwc4kQruvJlPIEsfdYzMCdt_Joe0wT8l51y3OFifVqo2WexWqojYGOFp4uMD1ICRfQyVQ/exec";
-    const WS_API = "https://script.google.com/macros/s/AKfycbyrdPlMxutlWUpurjE0Y6IFLYKiOtQA18t3Zkbujkl_GD6b0OV70BmbZpYJ2JdJ-Qnaog/exec";
+    const WS_API = "https://script.google.com/macros/s/AKfycbz8-xhC95Lnha5nEaUNHSuyImQhuL99Y99Y4mL0f-TgCdIchUUFYzst_vkUKdHTn90vqw/exec";
 
     let currentMode = "deposit";
     let depositLoaded = false;
@@ -336,22 +296,23 @@
     const depCache = {};
 
     let currentWsSheet = "";
-    let currentWsMatrix = [];
-    let wsVisibleLimit = 120;
+    let currentWsPayload = { rows: [], headerRows: 1, lockCols: 0 };
     const wsCache = {};
+
+    function hideSplash() {
+      try {
+        const sp = document.getElementById("splashScreen");
+        if (!sp) return;
+        sp.classList.add("hide-splash");
+        sp.style.display = "none";
+      } catch (_) {}
+    }
+    window.addEventListener("load", () => setTimeout(hideSplash, 800));
+    setTimeout(hideSplash, 1400);
 
     document.addEventListener("gesturestart", e => e.preventDefault());
     document.addEventListener("gesturechange", e => e.preventDefault());
     document.addEventListener("gestureend", e => e.preventDefault());
-
-    function hideSplash() {
-      const sp = document.getElementById("splashScreen");
-      if (!sp || sp.classList.contains("hide-splash")) return;
-      sp.classList.add("hide-splash");
-      setTimeout(() => { sp.style.display = "none"; }, 380);
-    }
-    window.addEventListener("load", () => setTimeout(hideSplash, 1500));
-    setTimeout(hideSplash, 3000);
 
     function esc(s) {
       return String(s == null ? "" : s)
@@ -366,26 +327,7 @@
     }
     function fmtNum(n) { return Number(n || 0).toLocaleString("en-US"); }
 
-    function getAllowedPosDates(baseDate = new Date()) {
-      const offsets = [-2, -1, 0, 1];
-      const months = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
-      return offsets.map(d => {
-        const dt = new Date(baseDate);
-        dt.setDate(dt.getDate() + d);
-        const day = dt.getDate();
-        const dd = String(day).padStart(2, "0");
-        const mon = months[dt.getMonth()];
-        const yy = String(dt.getFullYear()).slice(-2);
-        const yyyy = dt.getFullYear();
-        return [
-          `${dd}-${mon}-${yy}`, `${day}-${mon}-${yy}`,
-          `${dd}-${mon}-${yyyy}`, `${day}-${mon}-${yyyy}`,
-          `${dd}-${mon}`, `${day}-${mon}`
-        ];
-      }).flat();
-    }
-
-    async function fetchJsonWithTimeout(url, timeoutMs = 40000) {
+    async function fetchJsonWithTimeout(url, timeoutMs = 25000) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
@@ -439,13 +381,11 @@
         const sheets = await fetchJsonWithTimeout(`${DEPOSIT_API}?action=getSheets&_t=${Date.now()}`, 20000);
         const tabsEl = document.getElementById("dateTabs");
         tabsEl.innerHTML = "";
-
         if (!Array.isArray(sheets) || !sheets.length) {
           tabsEl.innerHTML = "<span>কোনো ট্যাব পাওয়া যায়নি</span>";
           document.getElementById("outletList").innerHTML = "";
           return;
         }
-
         sheets.forEach((name, index) => {
           const btn = document.createElement("button");
           btn.className = "date-btn" + (index === sheets.length - 1 ? " active" : "");
@@ -453,13 +393,14 @@
           btn.onclick = () => loadDepSheet(name, btn);
           tabsEl.appendChild(btn);
         });
-
         await loadDepSheet(sheets[sheets.length - 1], tabsEl.lastChild);
       } catch (err) {
         document.getElementById("dateTabs").innerHTML = `<span style="color:#b91c1c;">তারিখ লোড হয়নি</span>`;
         document.getElementById("outletList").innerHTML = `
           <div class="err-box">ডেটা লোড করতে সমস্যা হয়েছে: ${esc(err.message)}<br>
           <button class="retry-btn" onclick="forceReloadCurrent()">আবার চেষ্টা করুন</button></div>`;
+      } finally {
+        hideSplash();
       }
     }
 
@@ -498,7 +439,6 @@
         container.innerHTML = `<div class="loading">কোনো আউটলেট বা IC পাওয়া যায়নি</div>`;
         return;
       }
-
       container.innerHTML = "";
       list.forEach(item => {
         const pbVal = toNum(item.pb);
@@ -534,7 +474,6 @@
     }
 
     function cleanNum(val) { return (val || "").toString().replace(/,/g, "").trim(); }
-
     function openDepModal(item) {
       editingRowNum = item.row;
       document.getElementById("modalOutletTitle").textContent = `${item.outlet} (${activeDepSheet})`;
@@ -605,37 +544,27 @@
       document.getElementById("wsSheetList").style.display = "flex";
     }
 
-    function cleanEmptyTrailingRows(rows) {
-      let lastNonEmpty = rows.length - 1;
-      while (lastNonEmpty > 0) {
-        const row = Array.isArray(rows[lastNonEmpty]) ? rows[lastNonEmpty] : Object.values(rows[lastNonEmpty]);
-        const hasText = row.some(c => String((c && typeof c === "object") ? c.v : c || "").trim() !== "");
-        if (hasText) break;
-        lastNonEmpty--;
-      }
-      return rows.slice(0, lastNonEmpty + 1);
-    }
-
     async function enterWsSheet(name) {
       currentWsSheet = name;
-      wsVisibleLimit = 120;
       document.getElementById("wsSheetList").style.display = "none";
       document.getElementById("wsDetailView").style.display = "block";
       document.getElementById("wsActiveLabel").textContent = name;
       document.getElementById("wsSearchBox").value = "";
 
       if (wsCache[name]) {
-        currentWsMatrix = wsCache[name];
+        currentWsPayload = wsCache[name];
         renderWsRows();
         return;
       }
 
       document.getElementById("wsGridArea").innerHTML = `<div class="loading">${esc(name)} লোড হচ্ছে...</div>`;
       try {
-        const data = await fetchJsonWithTimeout(`${WS_API}?action=getData&sheet=${encodeURIComponent(name)}&_=${Date.now()}`, 40000);
-        const cleaned = Array.isArray(data) ? cleanEmptyTrailingRows(data) : [];
-        wsCache[name] = cleaned;
-        currentWsMatrix = cleaned;
+        const raw = await fetchJsonWithTimeout(`${WS_API}?action=getData&sheet=${encodeURIComponent(name)}&_=${Date.now()}`, 35000);
+        const normalized = (raw && Array.isArray(raw.rows))
+          ? { rows: raw.rows, headerRows: Number(raw.headerRows || 1), lockCols: Number(raw.lockCols || 2) }
+          : { rows: Array.isArray(raw) ? raw : [], headerRows: 1, lockCols: 2 };
+        wsCache[name] = normalized;
+        currentWsPayload = normalized;
         renderWsRows();
       } catch (e) {
         document.getElementById("wsGridArea").innerHTML = `
@@ -645,71 +574,80 @@
     }
 
     function renderWsRows() {
-      const data = currentWsMatrix;
-      if (!Array.isArray(data) || !data.length) {
+      const { rows, headerRows, lockCols } = currentWsPayload;
+      if (!Array.isArray(rows) || !rows.length) {
         document.getElementById("wsGridArea").innerHTML = "<div class='loading'>এই শিটে কোনো ডেটা নেই</div>";
         return;
       }
 
-      const matrix = data.map(row => Array.isArray(row) ? row : Object.values(row));
       let cols = 0;
-      for (let i = 0; i < matrix.length; i++) if (matrix[i].length > cols) cols = matrix[i].length;
-
-      const sheetLower = currentWsSheet.toLowerCase();
-      const isVisitingPlan = sheetLower.includes("visiting") || sheetLower.includes("plan");
-      const isPosCheck = sheetLower.includes("pos");
-
-      let bodyRows = matrix.slice(1);
-      if (isPosCheck) {
-        const allowedDates = getAllowedPosDates();
-        const filtered = bodyRows.filter((row, idx) => {
-          if (idx === 0) return true;
-          const dateVal = String((row[0] && typeof row[0] === "object") ? row[0].v : (row[0] || "")).trim().toLowerCase();
-          return allowedDates.some(d => dateVal.includes(d));
-        });
-        if (filtered.length > 1) bodyRows = filtered;
+      for (let i = 0; i < rows.length; i++) {
+        if (Array.isArray(rows[i]) && rows[i].length > cols) cols = rows[i].length;
       }
 
-      const endRow = Math.min(bodyRows.length, wsVisibleLimit);
-      const tableClass = isVisitingPlan ? "visiting-plan-table" : (isPosCheck ? "pos-check-table" : "");
-      let tbl = `<table id='wsTable' class='${tableClass}'><thead><tr>`;
-      const head = matrix[0] || [];
-      for (let c = 0; c < cols; c++) {
-        const hVal = (head[c] && typeof head[c] === "object") ? head[c].v : (head[c] || "");
-        tbl += "<th>" + esc(hVal) + "</th>";
-      }
-      tbl += "</tr></thead><tbody>";
+      const hdrCount = Math.min(Math.max(headerRows, 1), rows.length);
+      const effectiveLockCols = Math.min(Math.max(lockCols, 0), 2);
 
-      for (let rIdx = 0; rIdx < endRow; rIdx++) {
-        const row = bodyRows[rIdx] || [];
-        tbl += "<tr>";
+      let tbl = `<table id='wsTable' class='bold-sheet-table'><tbody>`;
+      for (let rIdx = 0; rIdx < rows.length; rIdx++) {
+        const row = rows[rIdx] || [];
+        const isHeaderRow = rIdx < hdrCount;
+        tbl += `<tr class='${isHeaderRow ? "hdr-row" : "data-row"}'>`;
         for (let cIdx = 0; cIdx < cols; cIdx++) {
           const cell = row[cIdx];
           const val = (cell && typeof cell === "object") ? cell.v : (cell || "");
-          const locked = (cell && typeof cell === "object") ? Boolean(cell.locked) : false;
-          const rowNum = (cell && cell.r) ? cell.r : (rIdx + 2);
+          const locked = isHeaderRow || (cell && typeof cell === "object" ? Boolean(cell.locked) : cIdx < effectiveLockCols);
+          const rowNum = (cell && cell.r) ? cell.r : (rIdx + 1);
           const colNum = (cell && cell.c) ? cell.c : (cIdx + 1);
+          const lockClass = cIdx < effectiveLockCols ? ` lock-col-${cIdx}` : "";
 
           if (locked) {
-            tbl += "<td class='locked-cell'>" + esc(val) + "</td>";
+            tbl += `<td class='locked-cell${lockClass}'>${esc(val)}</td>`;
           } else {
-            tbl += `<td class='edit-cell' data-r='${rowNum}' data-c='${colNum}' data-old='${esc(val)}' onclick='startWsEdit(this)' onblur='saveWsCell(this)' onkeydown='if(event.key==="Enter"){event.preventDefault();this.blur();}'>${esc(val)}</td>`;
+            tbl += `<td class='edit-cell${lockClass}' data-r='${rowNum}' data-c='${colNum}' data-old='${esc(val)}' onclick='startWsEdit(this)' onblur='saveWsCell(this)' onkeydown='if(event.key==="Enter"){event.preventDefault();this.blur();}'>${esc(val)}</td>`;
           }
         }
         tbl += "</tr>";
       }
-
       tbl += "</tbody></table>";
-      if (endRow < bodyRows.length) {
-        tbl += `<div class='more-wrap'><button class='more-btn' onclick='loadMoreWsRows()'>আরও রো দেখুন (${bodyRows.length - endRow}টি বাকি)</button></div>`;
-      }
-
       document.getElementById("wsGridArea").innerHTML = tbl;
+      applyStickyOffsets(hdrCount, effectiveLockCols);
     }
 
-    function loadMoreWsRows() {
-      wsVisibleLimit += 120;
-      renderWsRows();
+    function applyStickyOffsets(hdrCount, effectiveLockCols) {
+      const table = document.getElementById("wsTable");
+      if (!table) return;
+
+      let topAcc = 0;
+      for (let h = 0; h < hdrCount; h++) {
+        const tr = table.rows[h];
+        if (!tr) break;
+        const hHeight = tr.getBoundingClientRect().height || 30;
+        Array.from(tr.cells).forEach((td, cIdx) => {
+          td.style.position = "sticky";
+          td.style.top = `${topAcc}px`;
+          td.style.zIndex = cIdx < effectiveLockCols ? 35 : 25;
+        });
+        topAcc += hHeight;
+      }
+
+      const col0Width = effectiveLockCols >= 1
+        ? (table.rows[0]?.cells[0]?.getBoundingClientRect().width || 44)
+        : 0;
+
+      for (let r = hdrCount; r < table.rows.length; r++) {
+        const cells = table.rows[r].cells;
+        if (effectiveLockCols >= 1 && cells[0]) {
+          cells[0].style.position = "sticky";
+          cells[0].style.left = "0px";
+          cells[0].style.zIndex = 15;
+        }
+        if (effectiveLockCols >= 2 && cells[1]) {
+          cells[1].style.position = "sticky";
+          cells[1].style.left = `${col0Width}px`;
+          cells[1].style.zIndex = 15;
+        }
+      }
     }
 
     function startWsEdit(td) {
@@ -721,12 +659,7 @@
 
     function searchWsOutlet() {
       const q = document.getElementById("wsSearchBox").value.trim().toLowerCase();
-      if (q && wsVisibleLimit < currentWsMatrix.length) {
-        wsVisibleLimit = currentWsMatrix.length;
-        renderWsRows();
-        document.getElementById("wsSearchBox").value = q;
-      }
-      const trs = document.querySelectorAll("#wsTable tbody tr");
+      const trs = document.querySelectorAll("#wsTable tbody tr.data-row");
       trs.forEach(tr => {
         if (!q) {
           tr.classList.remove("hide", "match");
