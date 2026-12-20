@@ -27,19 +27,18 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.35s ease;
       cursor: pointer;
     }
     #splashScreen img { width: 100%; height: 100%; object-fit: cover; }
     #splashScreen.hide-splash { opacity: 0; pointer-events: none; }
 
-    /* স্প্ল্যাশ স্ক্রিনের নোটিস বক্স */
     .splash-notice {
       position: fixed;
       left: 16px;
       right: 16px;
       bottom: 54px;
-      background: rgba(13, 138, 79, 0.9);
+      background: rgba(13, 138, 79, 0.92);
       color: #fff;
       border-radius: 12px;
       padding: 10px 14px;
@@ -210,21 +209,20 @@
       font-weight: 700;
     }
     .bold-sheet-table td.lock-col-0 {
-      min-width: 44px;
-      max-width: 58px;
-      padding: 4px 3px;
+      min-width: 56px;
+      max-width: 84px;
+      padding: 4px 6px;
       text-align: center;
-      font-size: 10.5px;
-      border-right-color: transparent;
+      font-size: 11px;
+      box-shadow: 2px 0 4px rgba(0, 0, 0, 0.08);
     }
     .bold-sheet-table td.lock-col-1 {
       min-width: 82px;
-      max-width: 104px;
+      max-width: 108px;
       padding: 4px 5px;
       overflow: hidden;
       text-overflow: ellipsis;
       font-size: 11px;
-      box-shadow: 2px 0 4px rgba(0, 0, 0, 0.08);
     }
 
     .loading { text-align: center; padding: 25px; color: #555; font-size: 14px; }
@@ -235,10 +233,10 @@
 <body>
 
   <div id="splashScreen" onclick="hideSplash()">
-    <img src="https://sumon0167.github.io/DS-IC-WORK/Logo-Splash1.jpeg" alt="DS-IC-WORK" onerror="hideSplash()">
+    <img src="https://sumon0167.github.io/DS-IC-WORK/Logo-Splash1.jpeg" alt="DS-IC-WORK">
     <div class="splash-notice" id="splashNotice">
-      <strong>Notice:</strong> 1. Head Office Physical Meeting 23 November 26 <br>
-      2. Partial Inventory, Pos Check, Deposit & Other Sheet Now Loading here more faster.
+      <strong>Notice:</strong> POS Check shows data from row 29000+ (Yesterday, Today, Tomorrow).<br>
+      Please tap Refresh before starting daily reconciliation.
     </div>
   </div>
 
@@ -307,6 +305,10 @@
     const DEPOSIT_API = "https://script.google.com/macros/s/AKfycbwc4kQruvJlPIEsfdYzMCdt_Joe0wT8l51y3OFifVqo2WexWqojYGOFp4uMD1ICRfQyVQ/exec";
     const WS_API = "https://script.google.com/macros/s/AKfycbx1-mq-hQtkKsTvirMba9ahQYodaM6RGInjKlrIU5Gzy4U-MsO1GUw3-QL8lEIG88fIqg/exec";
 
+    // স্প্ল্যাশ স্ক্রিন কমপক্ষে কতক্ষণ থাকবে (ms) ও সর্বোচ্চ সেফটি টাইমআউট
+    const MIN_SPLASH_MS = 2000;
+    const MAX_SPLASH_MS = 8000;
+
     let currentMode = "deposit";
     let depositLoaded = false;
     let wsLoaded = false;
@@ -319,16 +321,21 @@
     let currentWsPayload = { rows: [], headerRows: 1, lockCols: 2, info: "" };
     const wsCache = {};
 
+    let splashHidden = false;
     function hideSplash() {
+      if (splashHidden) return;
+      splashHidden = true;
       try {
         const sp = document.getElementById("splashScreen");
         if (!sp) return;
         sp.classList.add("hide-splash");
-        sp.style.display = "none";
+        setTimeout(() => { sp.style.display = "none"; }, 360);
       } catch (_) {}
     }
-    window.addEventListener("load", () => setTimeout(hideSplash, 800));
-    setTimeout(hideSplash, 1400);
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
 
     function esc(s) {
       return String(s == null ? "" : s)
@@ -430,8 +437,6 @@
         document.getElementById("outletList").innerHTML = `
           <div class="err-box">ডেটা লোড করতে সমস্যা হয়েছে: ${esc(err.message)}<br>
           <button class="retry-btn" onclick="forceReloadCurrent()">আবার চেষ্টা করুন</button></div>`;
-      } finally {
-        hideSplash();
       }
     }
 
@@ -599,11 +604,12 @@
 
         const rows = (raw && Array.isArray(raw.rows)) ? raw.rows : (Array.isArray(raw) ? raw : []);
         const hdrCount = isPartial ? 1 : (isPos ? 2 : Number((raw && raw.headerRows) || 1));
+        const defaultLock = isPos ? 1 : 2;
 
         const normalized = {
           rows,
           headerRows: hdrCount,
-          lockCols: Number((raw && raw.lockCols) || 2),
+          lockCols: Number((raw && raw.lockCols) != null ? raw.lockCols : defaultLock),
           info: (raw && raw.info) ? String(raw.info) : ""
         };
         wsCache[name] = normalized;
@@ -685,7 +691,7 @@
       }
 
       const col0Width = effectiveLockCols >= 1
-        ? (table.rows[0]?.cells[0]?.getBoundingClientRect().width || 44)
+        ? (table.rows[0]?.cells[0]?.getBoundingClientRect().width || 56)
         : 0;
 
       for (let r = hdrCount; r < table.rows.length; r++) {
@@ -754,7 +760,19 @@
       }
     }
 
-    initDeposit();
+    // স্প্ল্যাশ স্ক্রিন চলাকালীন Deposit লোড শেষ করা + ব্যাকগ্রাউন্ডে Working Summary শিট লিস্ট প্রি-লোড
+    (async function bootApp() {
+      const safetyTimer = setTimeout(hideSplash, MAX_SPLASH_MS);
+      const minTimer = sleep(MIN_SPLASH_MS);
+      const depositTask = initDeposit();
+
+      // Working Summary-এর শিট লিস্ট ব্যাকগ্রাউন্ডে আগেভাগে লোড করে রাখা
+      initWorkingSummary().catch(() => {});
+
+      await Promise.allSettled([depositTask, minTimer]);
+      clearTimeout(safetyTimer);
+      hideSplash();
+    })();
   </script>
 </body>
 </html>
