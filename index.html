@@ -325,28 +325,6 @@
     }
     function fmtNum(n) { return Number(n || 0).toLocaleString("en-US"); }
 
-    function getAllowedPosDates(baseDate = new Date()) {
-      const offsets = [-1, 0, 1];
-      const months = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
-      return offsets.map(d => {
-        const dt = new Date(baseDate);
-        dt.setDate(dt.getDate() + d);
-        const day = dt.getDate();
-        const dd = String(day).padStart(2, "0");
-        const mon = months[dt.getMonth()];
-        const yy = String(dt.getFullYear()).slice(-2);
-        const yyyy = dt.getFullYear();
-        const mm = String(dt.getMonth() + 1).padStart(2, "0");
-        return [
-          `${dd}-${mon}-${yy}`, `${day}-${mon}-${yy}`,
-          `${dd}-${mon}-${yyyy}`, `${day}-${mon}-${yyyy}`,
-          `${dd}-${mon}`, `${day}-${mon}`,
-          `${dd}/${mm}/${yyyy}`, `${day}/${dt.getMonth() + 1}/${yyyy}`,
-          `${yyyy}-${mm}-${dd}`
-        ];
-      }).flat();
-    }
-
     async function fetchJsonWithTimeout(url, timeoutMs = 25000) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -599,19 +577,8 @@
         const isPartial = lower.includes("partial");
         const isPos = lower.includes("pos");
 
-        let rows = (raw && Array.isArray(raw.rows)) ? raw.rows : (Array.isArray(raw) ? raw : []);
+        const rows = (raw && Array.isArray(raw.rows)) ? raw.rows : (Array.isArray(raw) ? raw : []);
         const hdrCount = isPartial ? 1 : (isPos ? 2 : Number((raw && raw.headerRows) || 1));
-
-        if (isPos && rows.length > hdrCount) {
-          const allowed = getAllowedPosDates();
-          const head = rows.slice(0, hdrCount);
-          const body = rows.slice(hdrCount).filter(row => {
-            const cell = row && row[0];
-            const dVal = String((cell && typeof cell === "object") ? cell.v : (cell || "")).trim().toLowerCase();
-            return allowed.some(k => dVal.includes(k));
-          });
-          rows = head.concat(body);
-        }
 
         const normalized = {
           rows,
