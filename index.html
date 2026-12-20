@@ -33,6 +33,23 @@
     #splashScreen img { width: 100%; height: 100%; object-fit: cover; }
     #splashScreen.hide-splash { opacity: 0; pointer-events: none; }
 
+    /* স্প্ল্যাশ স্ক্রিনের নোটিস বক্স */
+    .splash-notice {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 54px;
+      background: rgba(13, 138, 79, 0.9);
+      color: #fff;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      z-index: 10000;
+    }
+
     .top-bar {
       background: #0d8a4f;
       color: #fff;
@@ -219,6 +236,10 @@
 
   <div id="splashScreen" onclick="hideSplash()">
     <img src="https://sumon0167.github.io/DS-IC-WORK/Logo-Splash1.jpeg" alt="DS-IC-WORK" onerror="hideSplash()">
+    <div class="splash-notice" id="splashNotice">
+      <strong>Notice:</strong> POS Check shows data from row 29000+ (Yesterday, Today, Tomorrow).<br>
+      Please tap Refresh before starting daily reconciliation.
+    </div>
   </div>
 
   <div class="top-bar">
