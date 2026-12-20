@@ -1,0 +1,273 @@
+function doGet(e) {
+  const action = (e && e.parameter && e.parameter.action) ? e.parameter.action : "";
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  if (action === "getSheets") {
+    // যে শিটগুলো লিস্ট থেকে বাদ যাবে (ছোট হাতের অক্ষরে, ডটসহ মিলানো হয়েছে)
+    const hiddenExact = new Set([
+      "monthly visiting plan",
+      "inventory schedule",
+      "sheet52",
+      "update outlet name & ic",
+      "deposit issue",
+      "full inventory",
+      "weekly plan",
+      "pos check" // শেষের ডট ছাড়া POS check
+    ]);
+
+    // আপনার দেওয়া নির্দিষ্ট সিরিয়াল
+    const preferredOrder = [
+      "pos check.",
+      "partial inventory",
+      "ti to mrr",
+      "monthly cpr check mail",
+      "dec visiting plan",
+      "ic name",
+      "daily cash checking",
+      "manual",
+      "wrong mrr",
+      "ds rtv",
+      "damage & expire",
+      "negative stock",
+      "multi barcode",
+      "online meeting",
+      "category",
+      "open nov-26"
+    ];
+
+    const orderMap = {};
+    preferredOrder.forEach((name, idx) => {
+      orderMap[name] = idx;
+    });
+
+    const visibleSheets = [];
+    const newSheets = [];
+
+    ss.getSheets().forEach(s => {
+      // গুগল শিটে হাইড করা থাকলে বাদ দাও
+      if (s.isSheetHidden()) return;
+
+      const rawName = s.getName();
+      const key = rawName.toLowerCase().replace(/\s+/g, " ").trim();
+
+      // নির্দিষ্ট লিস্টে থাকলে বাদ দাও
+      if (hiddenExact.has(key)) return;
+
+      if (orderMap.hasOwnProperty(key)) {
+        visibleSheets.push({ name: rawName, idx: orderMap[key] });
+      } else {
+        // নতুন কোনো শিট যোগ হলে সেটা সবার উপরে রাখার জন্য আলাদা রাখো
+        newSheets.push(rawName);
+      }
+    });
+
+    visibleSheets.sort((a, b) => a.idx - b.idx);
+    const finalList = newSheets.concat(visibleSheets.map(item => item.name));
+
+    return jsonOut(finalList);
+  }
+
+  if (action === "getData") {
+    const sheetName = (e && e.parameter && e.parameter.sheet) ? e.parameter.sheet : "";
+    const sheet = ss.getSheetByName(sheetName);
+    if (!sheet) return jsonOut({ rows: [], headerRows: 1, lockCols: 2, info: "Sheet not found" });
+
+    const lastRow = sheet.getLastRow();
+    const lastCol = sheet.getLastColumn();
+    if (lastRow === 0 || lastCol === 0) {
+      return jsonOut({ rows: [], headerRows: 1, lockCols: 2, info: "Empty sheet" });
+    }
+
+    const norm = sheetName.toLowerCase().replace(/\s+/g, " ").trim();
+
+    let headerRows = 1;
+    let lockCols = 2;
+    let startDataRow = 2;
+    let endDataRow = lastRow;
+    let isPosCheck = false;
+
+    function findRealLastRow(minRow) {
+      const checkCols = Math.min(lastCol, 9);
+      const startScan = Math.max(minRow, lastRow - 3000);
+      const numScan = lastRow - startScan + 1;
+      const vals = sheet.getRange(startScan, 1, numScan, checkCols).getDisplayValues();
+      for (let i = vals.length - 1; i >= 0; i--) {
+        const row = vals[i];
+        const hasAny = row.some(v => String(v || "").trim() !== "");
+        if (hasAny) return startScan + i;
+      }
+      return lastRow;
+    }
+
+    if (norm.includes("pos")) {
+      headerRows = 2;
+      lockCols = 1; // POS Check.-এ বাম পাশে ১টি কলাম লক
+      isPosCheck = true;
+      startDataRow = 29000;
+      endDataRow = lastRow;
+    } else if (norm.includes("partial")) {
+      headerRows = 1;
+      lockCols = 2;
+      const realLast = findRealLastRow(headerRows + 1);
+      endDataRow = realLast;
+      startDataRow = Math.max(headerRows + 1, endDataRow - 100);
+    } else if (norm.includes("daily cash")) {
+      headerRows = 2;
+      lockCols = 2;
+      const realLast = findRealLastRow(headerRows + 1);
+      endDataRow = realLast;
+      startDataRow = Math.max(headerRows + 1, endDataRow - 49);
+    } else if (norm.includes("ic name")) {
+      headerRows = 1;
+      lockCols = 2;
+      startDataRow = 2;
+      endDataRow = lastRow;
+    } else if (norm.includes("mrr") || norm.includes("manual") || norm.includes("ti to")) {
+      headerRows = 2;
+      lockCols = 2;
+      startDataRow = 3;
+      endDataRow = lastRow;
+    } else if (norm.includes("visiting") || norm.includes("plan")) {
+      headerRows = 3;
+      lockCols = 2;
+      startDataRow = 4;
+      endDataRow = lastRow;
+    }
+
+    const resultRows = [];
+    const hdrCount = Math.min(headerRows, lastRow);
+    const hdrValues = sheet.getRange(1, 1, hdrCount, lastCol).getDisplayValues();
+    for (let r = 0; r < hdrValues.length; r++) {
+      const rowArr = [];
+      for (let c = 0; c < lastCol; c++) {
+        rowArr.push({ v: hdrValues[r][c], r: r + 1, c: c + 1, locked: true });
+      }
+      resultRows.push(rowArr);
+    }
+
+    let infoText = `Rows ${startDataRow}-${endDataRow}`;
+
+    if (isPosCheck) {
+      if (lastRow < startDataRow) {
+        infoText = `lastRow (${lastRow}) < 29000`;
+      } else {
+        const numRows = endDataRow - startDataRow + 1;
+        const dateVals = sheet.getRange(startDataRow, 1, numRows, 1).getDisplayValues();
+
+        const tz = "Asia/Dhaka";
+        const allowedTokens = new Set();
+        const labelDates = [];
+        [-1, 0, 1].forEach(offset => {
+          const d = new Date(Date.now() + offset * 86400000);
+          const ddMmm = Utilities.formatDate(d, tz, "dd-MMM").toLowerCase();
+          const dMmm = Utilities.formatDate(d, tz, "d-MMM").toLowerCase();
+          const ddMmYyyy = Utilities.formatDate(d, tz, "dd/MM/yyyy").toLowerCase();
+          const dMYyyy = Utilities.formatDate(d, tz, "d/M/yyyy").toLowerCase();
+          const iso = Utilities.formatDate(d, tz, "yyyy-MM-dd").toLowerCase();
+          allowedTokens.add(ddMmm);
+          allowedTokens.add(dMmm);
+          allowedTokens.add(ddMmYyyy);
+          allowedTokens.add(dMYyyy);
+          allowedTokens.add(iso);
+          labelDates.push(Utilities.formatDate(d, tz, "dd-MMM-yy"));
+        });
+
+        const matchedRowNums = [];
+        for (let i = 0; i < dateVals.length; i++) {
+          const rawDate = String(dateVals[i][0] || "").trim().toLowerCase().replace(/\s+/g, "");
+          if (!rawDate) continue;
+          let ok = false;
+          allowedTokens.forEach(tok => {
+            if (rawDate.indexOf(tok) !== -1) ok = true;
+          });
+          if (ok) matchedRowNums.push(startDataRow + i);
+        }
+
+        infoText = `29000+ | Target: ${labelDates.join(", ")} | Matched: ${matchedRowNums.length}`;
+
+        if (matchedRowNums.length > 0) {
+          const blocks = [];
+          let bStart = matchedRowNums[0];
+          let prev = matchedRowNums[0];
+          for (let i = 1; i < matchedRowNums.length; i++) {
+            if (matchedRowNums[i] === prev + 1) {
+              prev = matchedRowNums[i];
+            } else {
+              blocks.push([bStart, prev]);
+              bStart = matchedRowNums[i];
+              prev = matchedRowNums[i];
+            }
+          }
+          blocks.push([bStart, prev]);
+
+          blocks.forEach(([sRow, eRow]) => {
+            const bVals = sheet.getRange(sRow, 1, eRow - sRow + 1, lastCol).getDisplayValues();
+            for (let r = 0; r < bVals.length; r++) {
+              const actualRow = sRow + r;
+              const rowArr = [];
+              for (let c = 0; c < lastCol; c++) {
+                rowArr.push({
+                  v: bVals[r][c],
+                  r: actualRow,
+                  c: c + 1,
+                  locked: c < lockCols
+                });
+              }
+              resultRows.push(rowArr);
+            }
+          });
+        }
+      }
+    } else if (startDataRow <= endDataRow) {
+      const numRows = endDataRow - startDataRow + 1;
+      const dataValues = sheet.getRange(startDataRow, 1, numRows, lastCol).getDisplayValues();
+      for (let r = 0; r < dataValues.length; r++) {
+        const actualRow = startDataRow + r;
+        const rowArr = [];
+        for (let c = 0; c < lastCol; c++) {
+          rowArr.push({
+            v: dataValues[r][c],
+            r: actualRow,
+            c: c + 1,
+            locked: c < lockCols
+          });
+        }
+        resultRows.push(rowArr);
+      }
+    }
+
+    return jsonOut({
+      rows: resultRows,
+      headerRows: headerRows,
+      lockCols: lockCols,
+      startDataRow: startDataRow,
+      endDataRow: endDataRow,
+      info: infoText
+    });
+  }
+
+  return jsonOut({ error: "Invalid action" });
+}
+
+function doPost(e) {
+  try {
+    const body = JSON.parse(e.postData.contents);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName(body.sheet);
+    if (!sheet) return jsonOut({ ok: false, msg: "Sheet not found" });
+
+    const r = Number(body.row);
+    const c = Number(body.col);
+    if (r > 0 && c > 0) {
+      sheet.getRange(r, c).setValue(body.value);
+    }
+    return jsonOut({ ok: true });
+  } catch (err) {
+    return jsonOut({ ok: false, msg: err.message });
+  }
+}
+
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
