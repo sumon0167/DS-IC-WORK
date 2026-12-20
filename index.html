@@ -605,13 +605,12 @@
         if (isPos && rows.length > hdrCount) {
           const allowed = getAllowedPosDates();
           const head = rows.slice(0, hdrCount);
-          const body = rows.slice(hdrCount);
-          const matched = body.filter(row => {
+          const body = rows.slice(hdrCount).filter(row => {
             const cell = row && row[0];
             const dVal = String((cell && typeof cell === "object") ? cell.v : (cell || "")).trim().toLowerCase();
             return allowed.some(k => dVal.includes(k));
           });
-          rows = head.concat(matched.length > 0 ? matched : body.slice(-30));
+          rows = head.concat(body);
         }
 
         const normalized = {
