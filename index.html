@@ -8,7 +8,7 @@
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
-      padding-bottom: 18px;
+      padding-bottom: 24px;
       font-family: 'Segoe UI', Arial, sans-serif;
       background: #f2f5f8;
       color: #222;
@@ -27,7 +27,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.3s ease;
       cursor: pointer;
     }
     #splashScreen img { width: 100%; height: 100%; object-fit: cover; }
@@ -51,7 +51,7 @@
       border: 1px solid rgba(255,255,255,0.75);
       background: transparent;
       color: #fff;
-      padding: 5px 7px;
+      padding: 5px 8px;
       border-radius: 6px;
       font-size: 11.5px;
       font-weight: 700;
@@ -67,19 +67,32 @@
       align-items: center;
       min-width: 0;
       padding: 0 4px;
-      background: transparent;
     }
     .center-logo-wrap img {
-      max-height: 34px;
+      max-height: 32px;
       width: auto;
       max-width: 100%;
       object-fit: contain;
-      background: transparent !important;
-      border: none;
+      background: #fff;
+      padding: 2px 5px;
+      border-radius: 5px;
       display: block;
     }
 
-    .right-actions { display: flex; align-items: center; flex-shrink: 0; }
+    .right-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .sheet-link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.65);
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      padding: 4px 7px;
+      border-radius: 5px;
+      font-size: 13px;
+      line-height: 1;
+    }
     .reload-btn {
       border: 1px solid rgba(255,255,255,0.75);
       background: rgba(255,255,255,0.16);
@@ -191,18 +204,16 @@
       color: #334155;
       font-weight: 700;
     }
-
     .bold-sheet-table td.lock-col-0 {
       min-width: 44px;
-      max-width: 58px;
+      max-width: 62px;
       padding: 4px 3px;
       text-align: center;
       font-size: 10.5px;
-      border-right-color: transparent;
     }
     .bold-sheet-table td.lock-col-1 {
       min-width: 82px;
-      max-width: 104px;
+      max-width: 108px;
       padding: 4px 5px;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -210,9 +221,12 @@
       box-shadow: 2px 0 4px rgba(0, 0, 0, 0.08);
     }
 
+    .more-wrap { padding: 10px; text-align: center; }
+    .more-btn { background: #0d8a4f; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .loading { text-align: center; padding: 25px; color: #555; font-size: 14px; }
     .err-box { text-align: center; padding: 20px; color: #b91c1c; font-size: 13.5px; }
     .retry-btn { margin-top: 10px; background: #0d8a4f; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; font-size: 13px; cursor: pointer; }
+    .corner-credit { position: fixed; right: 8px; bottom: 5px; font-size: 9.5px; color: #88929b; opacity: 0.85; pointer-events: none; z-index: 110; background: rgba(255,255,255,0.85); padding: 2px 6px; border-radius: 4px; }
   </style>
 </head>
 <body>
@@ -232,6 +246,7 @@
     </div>
 
     <div class="right-actions">
+      <a class="sheet-link-btn" href="update.html" title="App Update">⚙️</a>
       <button class="reload-btn" onclick="forceReloadCurrent()">রিফ্রেশ</button>
     </div>
   </div>
@@ -267,6 +282,8 @@
     </div>
   </div>
 
+  <div class="corner-credit">created by: DS-IC-SUMON</div>
+
   <div class="modal-bg" id="editModal">
     <div class="modal-box">
       <div class="modal-title" id="modalOutletTitle">Edit</div>
@@ -295,22 +312,17 @@
 
     let currentWsSheet = "";
     let currentWsPayload = { rows: [], headerRows: 1, lockCols: 2 };
+    let wsVisibleLimit = 200;
     const wsCache = {};
 
     function hideSplash() {
-      try {
-        const sp = document.getElementById("splashScreen");
-        if (!sp) return;
-        sp.classList.add("hide-splash");
-        sp.style.display = "none";
-      } catch (_) {}
+      const sp = document.getElementById("splashScreen");
+      if (!sp || sp.classList.contains("hide-splash")) return;
+      sp.classList.add("hide-splash");
+      setTimeout(() => { sp.style.display = "none"; }, 320);
     }
-    window.addEventListener("load", () => setTimeout(hideSplash, 800));
-    setTimeout(hideSplash, 1400);
-
-    document.addEventListener("gesturestart", e => e.preventDefault());
-    document.addEventListener("gesturechange", e => e.preventDefault());
-    document.addEventListener("gestureend", e => e.preventDefault());
+    window.addEventListener("load", () => setTimeout(hideSplash, 900));
+    setTimeout(hideSplash, 1600);
 
     function esc(s) {
       return String(s == null ? "" : s)
@@ -324,6 +336,28 @@
       return isNaN(n) ? 0 : n;
     }
     function fmtNum(n) { return Number(n || 0).toLocaleString("en-US"); }
+
+    function getAllowedPosDates(baseDate = new Date()) {
+      const offsets = [-1, 0, 1];
+      const months = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+      return offsets.map(d => {
+        const dt = new Date(baseDate);
+        dt.setDate(dt.getDate() + d);
+        const day = dt.getDate();
+        const dd = String(day).padStart(2, "0");
+        const mon = months[dt.getMonth()];
+        const yy = String(dt.getFullYear()).slice(-2);
+        const yyyy = dt.getFullYear();
+        const mm = String(dt.getMonth() + 1).padStart(2, "0");
+        return [
+          `${dd}-${mon}-${yy}`, `${day}-${mon}-${yy}`,
+          `${dd}-${mon}-${yyyy}`, `${day}-${mon}-${yyyy}`,
+          `${dd}-${mon}`, `${day}-${mon}`,
+          `${dd}/${mm}/${yyyy}`, `${day}/${dt.getMonth() + 1}/${yyyy}`,
+          `${yyyy}-${mm}-${dd}`
+        ];
+      }).flat();
+    }
 
     async function fetchJsonWithTimeout(url, timeoutMs = 25000) {
       const controller = new AbortController();
@@ -412,8 +446,6 @@
         document.getElementById("outletList").innerHTML = `
           <div class="err-box">ডেটা লোড করতে সমস্যা হয়েছে: ${esc(err.message)}<br>
           <button class="retry-btn" onclick="forceReloadCurrent()">আবার চেষ্টা করুন</button></div>`;
-      } finally {
-        hideSplash();
       }
     }
 
@@ -559,6 +591,7 @@
 
     async function enterWsSheet(name) {
       currentWsSheet = name;
+      wsVisibleLimit = 200;
       document.getElementById("wsSheetList").style.display = "none";
       document.getElementById("wsDetailView").style.display = "block";
       document.getElementById("wsActiveLabel").textContent = name;
@@ -577,8 +610,20 @@
         const isPartial = lower.includes("partial");
         const isPos = lower.includes("pos");
 
-        const rows = (raw && Array.isArray(raw.rows)) ? raw.rows : (Array.isArray(raw) ? raw : []);
+        let rows = (raw && Array.isArray(raw.rows)) ? raw.rows : (Array.isArray(raw) ? raw : []);
         const hdrCount = isPartial ? 1 : (isPos ? 2 : Number((raw && raw.headerRows) || 1));
+
+        if (isPos && rows.length > hdrCount) {
+          const allowed = getAllowedPosDates();
+          const head = rows.slice(0, hdrCount);
+          const body = rows.slice(hdrCount);
+          const matched = body.filter(row => {
+            const cell = row && row[0];
+            const dVal = String((cell && typeof cell === "object") ? cell.v : (cell || "")).trim().toLowerCase();
+            return allowed.some(k => dVal.includes(k));
+          });
+          rows = head.concat(matched.length > 0 ? matched : body);
+        }
 
         const normalized = {
           rows,
@@ -610,9 +655,10 @@
       const isPartial = currentWsSheet.toLowerCase().includes("partial");
       const hdrCount = isPartial ? 1 : Math.min(Math.max(headerRows, 1), rows.length);
       const effectiveLockCols = Math.min(Math.max(lockCols, 0), 2);
+      const endRow = Math.min(rows.length, hdrCount + wsVisibleLimit);
 
       let tbl = `<table id='wsTable' class='bold-sheet-table'><tbody>`;
-      for (let rIdx = 0; rIdx < rows.length; rIdx++) {
+      for (let rIdx = 0; rIdx < endRow; rIdx++) {
         const row = rows[rIdx] || [];
         const isHeaderRow = rIdx < hdrCount;
         tbl += `<tr class='${isHeaderRow ? "hdr-row" : "data-row"}'>`;
@@ -634,8 +680,18 @@
         tbl += "</tr>";
       }
       tbl += "</tbody></table>";
+
+      if (endRow < rows.length) {
+        tbl += `<div class='more-wrap'><button class='more-btn' onclick='loadMoreWsRows()'>আরও রো দেখুন (${rows.length - endRow}টি বাকি)</button></div>`;
+      }
+
       document.getElementById("wsGridArea").innerHTML = tbl;
       applyStickyOffsets(hdrCount, effectiveLockCols);
+    }
+
+    function loadMoreWsRows() {
+      wsVisibleLimit += 200;
+      renderWsRows();
     }
 
     function applyStickyOffsets(hdrCount, effectiveLockCols) {
@@ -683,6 +739,12 @@
 
     function searchWsOutlet() {
       const q = document.getElementById("wsSearchBox").value.trim().toLowerCase();
+      if (q && wsVisibleLimit < currentWsPayload.rows.length) {
+        wsVisibleLimit = currentWsPayload.rows.length;
+        renderWsRows();
+        document.getElementById("wsSearchBox").value = q;
+      }
+
       const trs = document.querySelectorAll("#wsTable tbody tr.data-row");
       trs.forEach(tr => {
         if (!q) {
