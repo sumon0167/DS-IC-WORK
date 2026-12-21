@@ -235,8 +235,8 @@
   <div id="splashScreen" onclick="hideSplash()">
     <img src="https://sumon0167.github.io/DS-IC-WORK/Logo-Splash1.jpeg" alt="DS-IC-WORK">
     <div class="splash-notice" id="splashNotice">
-      <strong> 🔴Head Office Monthly & Yearly Closing Meeting 23 December<br>
-      🔴App Version Update: Working Summary Table, Deposit Sheet Current Date Now Loading More Fast.</strong>
+      <strong>Notice:</strong> POS Check shows data from row 29000+ (Yesterday, Today, Tomorrow).<br>
+      Please tap Refresh before starting daily reconciliation.
     </div>
   </div>
 
@@ -303,10 +303,9 @@
 
   <script>
     const DEPOSIT_API = "https://script.google.com/macros/s/AKfycbwc4kQruvJlPIEsfdYzMCdt_Joe0wT8l51y3OFifVqo2WexWqojYGOFp4uMD1ICRfQyVQ/exec";
-    const WS_API = "https://script.google.com/macros/s/AKfycbx1-mq-hQtkKsTvirMba9ahQYodaM6RGInjKlrIU5Gzy4U-MsO1GUw3-QL8lEIG88fIqg/exec";
+    const WS_API = "https://script.google.com/macros/s/AKfycbzG24MCdNi3CQff8c-H6RpvtHGlh-bAzu2I85bX_r67HLNq0iVzrO9LBDIQMArQZ1w/exec";
 
-    // স্প্ল্যাশ স্ক্রিন কমপক্ষে কতক্ষণ থাকবে (ms) ও সর্বোচ্চ সেফটি টাইমআউট
-    const MIN_SPLASH_MS = 2000;
+    const MIN_SPLASH_MS = 2500;
     const MAX_SPLASH_MS = 8000;
 
     let currentMode = "deposit";
@@ -318,7 +317,7 @@
     const depCache = {};
 
     let currentWsSheet = "";
-    let currentWsPayload = { rows: [], headerRows: 1, lockCols: 2, info: "" };
+    let currentWsPayload = { rows: [], headerRows: 1, lockCols: 1, info: "" };
     const wsCache = {};
 
     let splashHidden = false;
@@ -603,8 +602,8 @@
         const isPos = lower.includes("pos");
 
         const rows = (raw && Array.isArray(raw.rows)) ? raw.rows : (Array.isArray(raw) ? raw : []);
-        const hdrCount = isPartial ? 1 : (isPos ? 2 : Number((raw && raw.headerRows) || 1));
-        const defaultLock = isPos ? 1 : 2;
+        const hdrCount = isPos ? 1 : (isPartial ? 1 : Number((raw && raw.headerRows) || 1));
+        const defaultLock = 1;
 
         const normalized = {
           rows,
@@ -642,9 +641,10 @@
         if (Array.isArray(rows[i]) && rows[i].length > cols) cols = rows[i].length;
       }
 
+      const isPos = currentWsSheet.toLowerCase().includes("pos");
       const isPartial = currentWsSheet.toLowerCase().includes("partial");
-      const hdrCount = isPartial ? 1 : Math.min(Math.max(headerRows, 1), rows.length);
-      const effectiveLockCols = Math.min(Math.max(lockCols, 0), 2);
+      const hdrCount = isPos ? 1 : (isPartial ? 1 : Math.min(Math.max(headerRows, 1), rows.length));
+      const effectiveLockCols = isPos ? 1 : Math.min(Math.max(lockCols, 0), 2);
 
       let tbl = `<table id='wsTable' class='bold-sheet-table'><tbody>`;
       for (let rIdx = 0; rIdx < rows.length; rIdx++) {
@@ -760,13 +760,11 @@
       }
     }
 
-    // স্প্ল্যাশ স্ক্রিন চলাকালীন Deposit লোড শেষ করা + ব্যাকগ্রাউন্ডে Working Summary শিট লিস্ট প্রি-লোড
     (async function bootApp() {
       const safetyTimer = setTimeout(hideSplash, MAX_SPLASH_MS);
       const minTimer = sleep(MIN_SPLASH_MS);
       const depositTask = initDeposit();
 
-      // Working Summary-এর শিট লিস্ট ব্যাকগ্রাউন্ডে আগেভাগে লোড করে রাখা
       initWorkingSummary().catch(() => {});
 
       await Promise.allSettled([depositTask, minTimer]);
