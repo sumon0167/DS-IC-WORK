@@ -304,7 +304,7 @@
   <div id="splashScreen" onclick="hideSplash()">
     <img src="https://sumon0167.github.io/DS-IC-WORK/Logo-Splash1.jpeg" alt="DS-IC-WORK">
     <div class="splash-notice" id="splashNotice">
-      *Everyone Have To Ensure Monthly &amp; Yearly Closing Activities </br>
+      🔴 Everyone Have To Ensure Monthly &amp; Yearly Closing Activities
     </div>
   </div>
 
@@ -375,6 +375,7 @@
 
     const MIN_SPLASH_MS = 1000;
     const MAX_SPLASH_MS = 2000;
+    const ROLLOVER_HOUR = 11; // সকাল ১১টা
 
     let currentMode = "deposit";
     let depositLoaded = false;
@@ -402,6 +403,18 @@
 
     function sleep(ms) {
       return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function getEffectiveDepositKeys(now = new Date()) {
+      const effective = new Date(now);
+      if (effective.getHours() < ROLLOVER_HOUR) {
+        effective.setDate(effective.getDate() - 1);
+      }
+      const months = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+      const day = effective.getDate();
+      const dd = String(day).padStart(2, "0");
+      const mon = months[effective.getMonth()];
+      return [`${dd}-${mon}`, `${day}-${mon}`];
     }
 
     function isPosCheckSheet(name) {
@@ -486,16 +499,11 @@
           return;
         }
 
-        const now = new Date();
-        const months = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
-        const dd = String(now.getDate()).padStart(2, "0");
-        const mon = months[now.getMonth()];
-        const todayKeys = [`${dd}-${mon}`, `${now.getDate()}-${mon}`];
-
+        const effectiveKeys = getEffectiveDepositKeys(new Date());
         let targetIdx = sheets.length - 1;
         const foundIdx = sheets.findIndex(name => {
           const n = String(name || "").toLowerCase();
-          return todayKeys.some(k => n.includes(k));
+          return effectiveKeys.some(k => n.includes(k));
         });
         if (foundIdx !== -1) targetIdx = foundIdx;
 
