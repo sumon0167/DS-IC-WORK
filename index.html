@@ -237,7 +237,6 @@
       font-size: 12px;
       font-weight: 700;
       border-radius: 6px;
-      overflow: hidden;
       box-shadow: 0 2px 10px rgba(0,0,0,0.08);
     }
     .bold-sheet-table th,
@@ -247,7 +246,7 @@
       padding: 5px 6px;
       white-space: nowrap;
       text-align: left;
-      background: rgba(255, 255, 255, 0.94);
+      background: #ffffff;
       font-weight: 700;
     }
     .bold-sheet-table tr.hdr-row td {
@@ -259,7 +258,7 @@
     .bold-sheet-table tr.hide { display: none; }
 
     .bold-sheet-table td.edit-cell {
-      background: rgba(255, 255, 255, 0.94);
+      background: #ffffff;
       cursor: pointer;
       min-width: 68px;
       font-size: 12.5px;
@@ -277,9 +276,13 @@
       color: #334155;
       font-weight: 700;
     }
+    .bold-sheet-table tr.hdr-row td.locked-cell {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
     .bold-sheet-table td.lock-col-0 {
       min-width: 56px;
-      max-width: 84px;
+      max-width: 96px;
       padding: 4px 6px;
       text-align: center;
       font-size: 11px;
@@ -287,11 +290,12 @@
     }
     .bold-sheet-table td.lock-col-1 {
       min-width: 82px;
-      max-width: 108px;
-      padding: 4px 5px;
+      max-width: 128px;
+      padding: 4px 6px;
       overflow: hidden;
       text-overflow: ellipsis;
       font-size: 11px;
+      box-shadow: 2px 0 4px rgba(0, 0, 0, 0.08);
     }
 
     .loading { text-align: center; padding: 25px; color: #1e293b; font-size: 14px; font-weight: 600; }
@@ -377,6 +381,25 @@
     const MAX_SPLASH_MS = 2000;
     const ROLLOVER_HOUR = 11; // সকাল ১১টা
 
+    // শিট অনুযায়ী লক কনফিগারেশন (rows = উপরে কত রো লক, cols = বামে কত কলাম লক)
+    const SHEET_LOCK_CONFIG = [
+      { match: ["pos check...", "pos check..."], rows: 2, cols: 1 },
+      { match: ["Partial Inventory", "partial"], rows: 1, cols: 1 },
+      { match: ["TI TO MRR", "TI TO MRR"], rows: 2, cols: 2 },
+      { match: ["Monthly CPR check Mail", "cpr"], rows: 2, cols: 2 },
+      { match: ["Dec visiting plan", "dec visiting", "visiting plan"], rows: 2, cols: 2 },
+      { match: ["ic name"], rows: 1, cols: 2 },
+      { match: ["daily cash checking", "cash checking", "ডেইলি ক্যাশ"], rows: 2, cols: 1 },
+      { match: ["manual", "ম্যানুয়াল", "ম্যানুয়াল"], rows: 2, cols: 1 },
+      { match: ["wrong mrr", "রং এমআরআর"], rows: 2, cols: 1 },
+      { match: ["DS RTV", "dsr"], rows: 2, cols: 1 },
+      { match: ["Damage & Expire", "expiry", "ড্যামেজ"], rows: 2, cols: 2 },
+      { match: ["negative stock", "negative", "নেগেটিভ"], rows: 3, cols: 2 },
+      { match: ["online meeting", "meeting", "অনলাইন মিটিং"], rows: 2, cols: 0 },
+      { match: ["category", "ক্যাটাগরি"], rows: 2, cols: 2 },
+      { match: ["opening", "ওপেনিং"], rows: 2, cols: 2 }
+    ];
+
     let currentMode = "deposit";
     let depositLoaded = false;
     let wsLoaded = false;
@@ -417,13 +440,23 @@
       return [`${dd}-${mon}`, `${day}-${mon}`];
     }
 
-    function isPosCheckSheet(name) {
-      const n = String(name || "").toLowerCase().replace(/\s+/g, " ").trim();
-      return n === "pos check." || n.startsWith("pos check.");
+    function normalizeSheetName(name) {
+      return String(name || "").toLowerCase().replace(/\s+/g, " ").trim();
     }
 
-    function isPartialSheet(name) {
-      return String(name || "").toLowerCase().replace(/\s+/g, " ").trim().includes("partial");
+    function getSheetLockConfig(name) {
+      const n = normalizeSheetName(name);
+      for (const cfg of SHEET_LOCK_CONFIG) {
+        if (cfg.match.some(key => n.includes(key))) {
+          return { rows: cfg.rows, cols: cfg.cols };
+        }
+      }
+      return null;
+    }
+
+    function isPosCheckSheet(name) {
+      const n = normalizeSheetName(name);
+      return n === "pos check..." || n.startsWith("pos check...");
     }
 
     function esc(s) {
@@ -682,17 +715,20 @@
       document.getElementById("wsGridArea").innerHTML = `<div class="loading">${esc(name)} লোড হচ্ছে...</div>`;
       try {
         const raw = await fetchJsonWithTimeout(`${WS_API}?action=getData&sheet=${encodeURIComponent(name)}&_=${Date.now()}`, 40000);
-        const isPartial = isPartialSheet(name);
-        const isPos = isPosCheckSheet(name);
-
         const rows = (raw && Array.isArray(raw.rows)) ? raw.rows : (Array.isArray(raw) ? raw : []);
-        const hdrCount = isPartial ? 1 : (isPos ? 2 : Number((raw && raw.headerRows) || 1));
-        const defaultLock = isPos ? 1 : 2;
+        const cfg = getSheetLockConfig(name);
+
+        const hdrCount = cfg
+          ? cfg.rows
+          : Number((raw && raw.headerRows) || 1);
+        const lockCols = cfg
+          ? cfg.cols
+          : Number((raw && raw.lockCols) != null ? raw.lockCols : 2);
 
         const normalized = {
           rows,
           headerRows: hdrCount,
-          lockCols: isPos ? 1 : Number((raw && raw.lockCols) != null ? raw.lockCols : defaultLock),
+          lockCols,
           info: (raw && raw.info) ? String(raw.info) : ""
         };
         wsCache[name] = normalized;
@@ -708,7 +744,6 @@
     function renderWsRows() {
       const { rows, headerRows, lockCols, info } = currentWsPayload;
       const isPos = isPosCheckSheet(currentWsSheet);
-      const isPartial = isPartialSheet(currentWsSheet);
       const infoBar = document.getElementById("wsInfoBar");
       if (isPos && info) {
         infoBar.textContent = info;
@@ -727,8 +762,8 @@
         if (Array.isArray(rows[i]) && rows[i].length > cols) cols = rows[i].length;
       }
 
-      const hdrCount = isPartial ? 1 : Math.min(Math.max(headerRows, 1), rows.length);
-      const effectiveLockCols = isPos ? 1 : Math.min(Math.max(lockCols, 0), 2);
+      const hdrCount = Math.min(Math.max(headerRows, 0), rows.length);
+      const effectiveLockCols = Math.min(Math.max(lockCols, 0), 2);
 
       let tbl = `<table id='wsTable' class='bold-sheet-table'><tbody>`;
       for (let rIdx = 0; rIdx < rows.length; rIdx++) {
@@ -754,12 +789,32 @@
       }
       tbl += "</tbody></table>";
       document.getElementById("wsGridArea").innerHTML = tbl;
-      applyStickyOffsets(hdrCount, effectiveLockCols);
+      requestAnimationFrame(() => applyStickyOffsets(hdrCount, effectiveLockCols));
     }
 
     function applyStickyOffsets(hdrCount, effectiveLockCols) {
       const table = document.getElementById("wsTable");
       if (!table) return;
+
+      const colWidths = [];
+      for (let c = 0; c < effectiveLockCols; c++) {
+        let maxW = 0;
+        for (let r = 0; r < table.rows.length; r++) {
+          const cell = table.rows[r].cells[c];
+          if (cell) {
+            const w = cell.getBoundingClientRect().width;
+            if (w > maxW) maxW = w;
+          }
+        }
+        colWidths[c] = maxW || (c === 0 ? 56 : 90);
+      }
+
+      const leftOffsets = [];
+      let leftAcc = 0;
+      for (let c = 0; c < effectiveLockCols; c++) {
+        leftOffsets[c] = leftAcc;
+        leftAcc += colWidths[c];
+      }
 
       let topAcc = 0;
       for (let h = 0; h < hdrCount; h++) {
@@ -769,26 +824,24 @@
         Array.from(tr.cells).forEach((td, cIdx) => {
           td.style.position = "sticky";
           td.style.top = `${topAcc}px`;
-          td.style.zIndex = cIdx < effectiveLockCols ? 35 : 25;
+          if (cIdx < effectiveLockCols) {
+            td.style.left = `${leftOffsets[cIdx]}px`;
+            td.style.zIndex = 35;
+          } else {
+            td.style.zIndex = 25;
+          }
         });
         topAcc += hHeight;
       }
 
-      const col0Width = effectiveLockCols >= 1
-        ? (table.rows[0]?.cells[0]?.getBoundingClientRect().width || 56)
-        : 0;
-
       for (let r = hdrCount; r < table.rows.length; r++) {
         const cells = table.rows[r].cells;
-        if (effectiveLockCols >= 1 && cells[0]) {
-          cells[0].style.position = "sticky";
-          cells[0].style.left = "0px";
-          cells[0].style.zIndex = 15;
-        }
-        if (effectiveLockCols >= 2 && cells[1]) {
-          cells[1].style.position = "sticky";
-          cells[1].style.left = `${col0Width}px`;
-          cells[1].style.zIndex = 15;
+        for (let c = 0; c < effectiveLockCols; c++) {
+          if (cells[c]) {
+            cells[c].style.position = "sticky";
+            cells[c].style.left = `${leftOffsets[c]}px`;
+            cells[c].style.zIndex = 15;
+          }
         }
       }
     }
