@@ -63,21 +63,27 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       min-height: 46px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.12);
     }
-    .mode-switch { display: flex; gap: 4px; flex-shrink: 0; }
+    .mode-switch { display: flex; gap: 3px; flex-shrink: 0; align-items: center; }
     .mode-btn {
       border: 1px solid rgba(255,255,255,0.75);
       background: transparent;
       color: #fff;
-      padding: 5px 7px;
+      padding: 5px 6px;
       border-radius: 6px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      line-height: 1.1;
+    }
+    .mode-btn.ho-btn {
+      padding: 5px 5px;
+      font-size: 10.5px;
+      letter-spacing: -0.2px;
     }
     .mode-btn.active { background: #fff; color: #0d8a4f; border-color: #fff; }
 
@@ -87,11 +93,11 @@
       justify-content: center;
       align-items: center;
       min-width: 0;
-      padding: 0 4px;
+      padding: 0 2px;
       background: transparent;
     }
     .center-logo-wrap img {
-      max-height: 34px;
+      max-height: 30px;
       width: auto;
       max-width: 100%;
       object-fit: contain;
@@ -105,9 +111,9 @@
       border: 1px solid rgba(255,255,255,0.75);
       background: rgba(255,255,255,0.16);
       color: #fff;
-      padding: 5px 9px;
+      padding: 5px 7px;
       border-radius: 6px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       line-height: 1.1;
       cursor: pointer;
@@ -183,7 +189,7 @@
     .btn-cancel { padding: 8px 14px; border: 1px solid #ccc; background: #f5f5f5; border-radius: 6px; cursor: pointer; }
     .btn-save { padding: 8px 16px; border: none; background: #0d8a4f; color: #fff; font-weight: 600; border-radius: 6px; cursor: pointer; }
 
-    #wsSection { display: none; }
+    #wsSection, #hoMeetingSection { display: none; }
     .vertical-sheets { padding: 12px; display: flex; flex-direction: column; gap: 9px; }
     .sheet-card {
       background: rgba(255, 255, 255, 0.88);
@@ -203,6 +209,61 @@
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
     }
     .arrow { color: #0d8a4f; font-weight: bold; font-size: 18px; }
+
+    /* HO Meeting Full-Screen Readable View */
+    .ho-container {
+      padding: 8px 10px;
+      min-height: calc(100vh - 54px);
+    }
+    .ho-card {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+      border: 1px solid rgba(13, 138, 79, 0.25);
+    }
+    .ho-header {
+      background: #a9d08e;
+      color: #0f172a;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      text-align: center;
+      border-bottom: 2px solid #0d8a4f;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 14px;
+    }
+    .ho-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .ho-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 5.5px 10px;
+      font-size: 12px;
+      line-height: 1.32;
+      color: #0f172a;
+      font-weight: 600;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .ho-list li:nth-child(even) {
+      background: #f8fafc;
+    }
+    .ho-list li:last-child {
+      border-bottom: none;
+    }
+    .ho-num {
+      min-width: 20px;
+      font-weight: 800;
+      color: #0d8a4f;
+      text-align: right;
+      flex-shrink: 0;
+    }
 
     #wsDetailView { display: none; }
     .sub-header {
@@ -316,6 +377,7 @@
     <div class="mode-switch">
       <button class="mode-btn active" id="btnModeDeposit" onclick="switchMode('deposit')">Deposit</button>
       <button class="mode-btn" id="btnModeWS" onclick="switchMode('ws')">Working Summary</button>
+      <button class="mode-btn ho-btn" id="btnModeHO" onclick="switchMode('ho')">HO meeting</button>
     </div>
 
     <div class="center-logo-wrap">
@@ -355,6 +417,37 @@
       <div class="info-bar" id="wsInfoBar"></div>
       <div class="grid-wrap">
         <div id="wsGridArea"><div class="loading">ডেটা লোড হচ্ছে...</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="hoMeetingSection">
+    <div class="ho-container">
+      <div class="ho-card">
+        <div class="ho-header">
+          <span>Month closing and year closing meeting</span>
+          <span>Date-23-12-26</span>
+        </div>
+        <ul class="ho-list">
+          <li><span class="ho-num">1</span><span>Last 2 full inventory report compare Before Next HO meeting</span></li>
+          <li><span class="ho-num">2</span><span>Google sheet update on time</span></li>
+          <li><span class="ho-num">3</span><span>Cash purchse document's maintain mandatory. &amp; Solve it by deposit within weak.</span></li>
+          <li><span class="ho-num">4</span><span>Partial inventory compile report will be from last full inventory.othrs wise deduct full comission</span></li>
+          <li><span class="ho-num">5</span><span>every Wednesday have to entry damage entry selected outlet</span></li>
+          <li><span class="ho-num">6</span><span>26 trk will damage entry complete</span></li>
+          <li><span class="ho-num">7</span><span>Duty time go to home not allow.</span></li>
+          <li><span class="ho-num">8</span><span>Punch have to done by yourself.</span></li>
+          <li><span class="ho-num">9</span><span>Manual sales not allow</span></li>
+          <li><span class="ho-num">10</span><span>Complete all pending ti,to mrr, No pending keep in this year.</span></li>
+          <li><span class="ho-num">11</span><span>Full inventory and handover takeover document's maintain and signature mandatory withing recheck time.</span></li>
+          <li><span class="ho-num">12</span><span>Doing year closing working plan for every outlet one by one</span></li>
+          <li><span class="ho-num">13</span><span>No Damage expiry bring to new year, return complete in this year</span></li>
+          <li><span class="ho-num">14</span><span>Solved all negative stock</span></li>
+          <li><span class="ho-num">15</span><span>Clear all RTV with in this month,</span></li>
+          <li><span class="ho-num">16</span><span>before stock in mail from CS Ic must confirm and chck by OM</span></li>
+          <li><span class="ho-num">17</span><span>Cash Purchase approval mail must keep CC in Mail .and do not make purchase before deposit previous bill.</span></li>
+          <li><span class="ho-num">18</span><span>Always salary deduction mail sent from OM</span></li>
+        </ul>
       </div>
     </div>
   </div>
@@ -489,18 +582,25 @@
 
     function switchMode(mode) {
       currentMode = mode;
+      document.getElementById("btnModeDeposit").classList.remove("active");
+      document.getElementById("btnModeWS").classList.remove("active");
+      document.getElementById("btnModeHO").classList.remove("active");
+
+      document.getElementById("depositSection").style.display = "none";
+      document.getElementById("wsSection").style.display = "none";
+      document.getElementById("hoMeetingSection").style.display = "none";
+
       if (mode === "deposit") {
         document.getElementById("btnModeDeposit").classList.add("active");
-        document.getElementById("btnModeWS").classList.remove("active");
         document.getElementById("depositSection").style.display = "block";
-        document.getElementById("wsSection").style.display = "none";
         if (!depositLoaded) initDeposit();
-      } else {
+      } else if (mode === "ws") {
         document.getElementById("btnModeWS").classList.add("active");
-        document.getElementById("btnModeDeposit").classList.remove("active");
-        document.getElementById("depositSection").style.display = "none";
         document.getElementById("wsSection").style.display = "block";
         if (!wsLoaded) initWorkingSummary();
+      } else if (mode === "ho") {
+        document.getElementById("btnModeHO").classList.add("active");
+        document.getElementById("hoMeetingSection").style.display = "block";
       }
     }
 
@@ -509,11 +609,13 @@
         Object.keys(depCache).forEach(k => delete depCache[k]);
         depositLoaded = false;
         initDeposit();
-      } else {
+      } else if (currentMode === "ws") {
         Object.keys(wsCache).forEach(k => delete wsCache[k]);
         wsLoaded = false;
         backToWsList();
         initWorkingSummary();
+      } else if (currentMode === "ho") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
     }
 
