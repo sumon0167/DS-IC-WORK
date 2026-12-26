@@ -210,7 +210,6 @@
     }
     .arrow { color: #0d8a4f; font-weight: bold; font-size: 18px; }
 
-    /* Info Full-Screen Google Sheet View (Original Interactive View) */
     .info-frame-wrap {
       width: 100%;
       height: calc(100vh - 46px);
@@ -240,9 +239,10 @@
     .info-bar { background: rgba(236, 253, 245, 0.92); color: #065f46; font-size: 11.5px; font-weight: 600; padding: 5px 10px; border-bottom: 1px solid #a7f3d0; display: none; }
 
     .grid-wrap {
+      position: relative;
       width: 100%;
       overflow: auto;
-      max-height: calc(100vh - 165px);
+      max-height: calc(100vh - 150px);
       padding: 6px;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-x pan-y;
@@ -257,7 +257,7 @@
       font-size: 12px;
       font-weight: 700;
       border-radius: 6px;
-      overflow: hidden;
+      /* sticky কাজ করার জন্য overflow: hidden বাদ দেওয়া হয়েছে */
       box-shadow: 0 2px 10px rgba(0,0,0,0.08);
     }
     .bold-sheet-table th,
@@ -270,6 +270,7 @@
       background: #ffffff;
       color: #0f172a;
       font-weight: 700;
+      background-clip: padding-box;
     }
     .bold-sheet-table tr.hdr-row td {
       background: #e2e8f0;
@@ -303,174 +304,64 @@
       background: #e2e8f0;
       color: #0f172a;
     }
-    .bold-sheet-table td.lock-col-0 {
-      min-width: 56px;
-      max-width: 96px;
-      padding: 4px 6px;
-      text-align: center;
-      font-size: 11px;
-      box-shadow: 2px 0 4px rgba(0, 0, 0, 0.08);
-    }
-    .bold-sheet-table td.lock-col-1 {
-      min-width: 82px;
-      max-width: 128px;
+    .bold-sheet-table td.lock-col {
+      min-width: 64px;
+      max-width: 150px;
       padding: 4px 6px;
       overflow: hidden;
       text-overflow: ellipsis;
       font-size: 11px;
-      box-shadow: 2px 0 4px rgba(0, 0, 0, 0.08);
+    }
+    .bold-sheet-table td.lock-col-edge {
+      box-shadow: 2px 0 5px rgba(15, 23, 42, 0.14);
+    }
+    .bold-sheet-table tr.hdr-row-edge td {
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.12);
+    }
+    .bold-sheet-table tr.hdr-row-edge td.lock-col-edge {
+      box-shadow: 2px 2px 6px rgba(15, 23, 42, 0.18);
     }
 
     .loading { text-align: center; padding: 25px; color: #1e293b; font-size: 14px; font-weight: 600; }
     .err-box { text-align: center; padding: 20px; color: #b91c1c; font-size: 13.5px; background: rgba(255,255,255,0.85); margin: 12px; border-radius: 10px; }
     .retry-btn { margin-top: 10px; background: #0d8a4f; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; font-size: 13px; cursor: pointer; }
 
-    /* =========================================
-       AUTO DARK THEME (Follows Device Setting)
-       ========================================= */
     @media (prefers-color-scheme: dark) {
       html, body {
         background: linear-gradient(135deg, #0b1120 0%, #0f172a 50%, #1e293b 100%);
         color: #f1f5f9;
       }
-
-      .date-tabs {
-        background: rgba(15, 23, 42, 0.85);
-        border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-      }
-      .date-btn {
-        background: #1e293b;
-        color: #4ade80;
-        border-color: #22c55e;
-      }
-      .date-btn.active {
-        background: #0d8a4f;
-        color: #fff;
-        border-color: #0d8a4f;
-      }
-
-      .search-wrap input,
-      #wsSearchBox {
-        background: rgba(30, 41, 59, 0.95);
-        color: #f1f5f9;
-        border-color: rgba(74, 222, 128, 0.35);
-      }
-      .search-wrap input::placeholder,
-      #wsSearchBox::placeholder {
-        color: #94a3b8;
-      }
-
-      .card,
-      .sheet-card {
-        background: rgba(30, 41, 59, 0.92);
-        border: 1px solid rgba(148, 163, 184, 0.22);
-        color: #f1f5f9;
-        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4);
-      }
-      .sheet-card {
-        border-left: 5px solid #22c55e;
-      }
-      .arrow {
-        color: #4ade80;
-      }
-      .outlet-name {
-        color: #f8fafc;
-      }
-      .col-group {
-        color: #e2e8f0;
-      }
-      .col-group.calc-col {
-        border-left-color: rgba(148, 163, 184, 0.3);
-      }
-      .col-group span.lbl {
-        color: #94a3b8;
-      }
-
-      .modal-box {
-        background: #1e293b;
-        color: #f1f5f9;
-        border: 1px solid rgba(148, 163, 184, 0.25);
-      }
-      .modal-title {
-        border-bottom-color: rgba(148, 163, 184, 0.25);
-      }
-      .field label {
-        color: #cbd5e1;
-      }
-      .field input {
-        background: #0f172a;
-        color: #f8fafc;
-        border-color: #475569;
-      }
-      .btn-cancel {
-        background: #334155;
-        color: #f1f5f9;
-        border-color: #475569;
-      }
-
-      .info-frame-wrap {
-        background: #0f172a;
-      }
-
-      .sub-header {
-        background: rgba(15, 23, 42, 0.88);
-        border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-      }
-      .back-sheets-btn {
-        background: #334155;
-        color: #f1f5f9;
-        border-color: #475569;
-      }
-      .active-sheet-label {
-        color: #4ade80;
-      }
-      .info-bar {
-        background: rgba(6, 78, 59, 0.85);
-        color: #d1fae5;
-        border-bottom-color: #059669;
-      }
-
-      table.bold-sheet-table {
-        background: #0f172a;
-      }
-      .bold-sheet-table th,
-      .bold-sheet-table td {
-        border-right-color: #334155;
-        border-bottom-color: #334155;
-        background: #1e293b;
-        color: #f1f5f9;
-      }
-      .bold-sheet-table tr.hdr-row td,
-      .bold-sheet-table tr.hdr-row td.locked-cell {
-        background: #0f172a;
-        color: #f8fafc;
-      }
-      .bold-sheet-table td.edit-cell {
-        background: #1e293b;
-        color: #f1f5f9;
-      }
-      .bold-sheet-table td.locked-cell {
-        background: #0f172a;
-        color: #cbd5e1;
-      }
-      .bold-sheet-table tr.match td {
-        background: #854d0e !important;
-        color: #fef9c3 !important;
-      }
-      .bold-sheet-table td.editing-now {
-        outline: 2px solid #22c55e;
-        background: #064e3b !important;
-        color: #ecfdf5 !important;
-      }
-
-      .loading {
-        color: #cbd5e1;
-      }
-      .err-box {
-        background: rgba(30, 41, 59, 0.95);
-        color: #fca5a5;
-        border: 1px solid rgba(248, 113, 113, 0.35);
-      }
+      .date-tabs { background: rgba(15, 23, 42, 0.85); border-bottom: 1px solid rgba(148, 163, 184, 0.2); }
+      .date-btn { background: #1e293b; color: #4ade80; border-color: #22c55e; }
+      .date-btn.active { background: #0d8a4f; color: #fff; border-color: #0d8a4f; }
+      .search-wrap input, #wsSearchBox { background: rgba(30, 41, 59, 0.95); color: #f1f5f9; border-color: rgba(74, 222, 128, 0.35); }
+      .search-wrap input::placeholder, #wsSearchBox::placeholder { color: #94a3b8; }
+      .card, .sheet-card { background: rgba(30, 41, 59, 0.92); border: 1px solid rgba(148, 163, 184, 0.22); color: #f1f5f9; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4); }
+      .sheet-card { border-left: 5px solid #22c55e; }
+      .arrow { color: #4ade80; }
+      .outlet-name { color: #f8fafc; }
+      .col-group { color: #e2e8f0; }
+      .col-group.calc-col { border-left-color: rgba(148, 163, 184, 0.3); }
+      .col-group span.lbl { color: #94a3b8; }
+      .modal-box { background: #1e293b; color: #f1f5f9; border: 1px solid rgba(148, 163, 184, 0.25); }
+      .modal-title { border-bottom-color: rgba(148, 163, 184, 0.25); }
+      .field label { color: #cbd5e1; }
+      .field input { background: #0f172a; color: #f8fafc; border-color: #475569; }
+      .btn-cancel { background: #334155; color: #f1f5f9; border-color: #475569; }
+      .info-frame-wrap { background: #0f172a; }
+      .sub-header { background: rgba(15, 23, 42, 0.88); border-bottom: 1px solid rgba(148, 163, 184, 0.2); }
+      .back-sheets-btn { background: #334155; color: #f1f5f9; border-color: #475569; }
+      .active-sheet-label { color: #4ade80; }
+      .info-bar { background: rgba(6, 78, 59, 0.85); color: #d1fae5; border-bottom-color: #059669; }
+      table.bold-sheet-table { background: #0f172a; }
+      .bold-sheet-table th, .bold-sheet-table td { border-right-color: #334155; border-bottom-color: #334155; background: #1e293b; color: #f1f5f9; }
+      .bold-sheet-table tr.hdr-row td, .bold-sheet-table tr.hdr-row td.locked-cell { background: #0f172a; color: #f8fafc; }
+      .bold-sheet-table td.edit-cell { background: #1e293b; color: #f1f5f9; }
+      .bold-sheet-table td.locked-cell { background: #0f172a; color: #cbd5e1; }
+      .bold-sheet-table tr.match td { background: #854d0e !important; color: #fef9c3 !important; }
+      .bold-sheet-table td.editing-now { outline: 2px solid #22c55e; background: #064e3b !important; color: #ecfdf5 !important; }
+      .loading { color: #cbd5e1; }
+      .err-box { background: rgba(30, 41, 59, 0.95); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.35); }
     }
   </style>
 </head>
@@ -526,7 +417,7 @@
         </div>
       </div>
       <div class="info-bar" id="wsInfoBar"></div>
-      <div class="grid-wrap">
+      <div class="grid-wrap" id="wsGridWrap">
         <div id="wsGridArea"><div class="loading">ডেটা লোড হচ্ছে...</div></div>
       </div>
     </div>
@@ -564,21 +455,21 @@
 
     const MIN_SPLASH_MS = 800;
     const MAX_SPLASH_MS = 3000;
-    const ROLLOVER_HOUR = 11; // সকাল ১১টা
+    const ROLLOVER_HOUR = 11;
 
     // শিট অনুযায়ী লক কনফিগারেশন (rows = উপরে কত রো লক, cols = বামে কত কলাম লক)
     const SHEET_LOCK_CONFIG = [
-      { match: ["pos check...", "pos check..."], rows: 2, cols: 2 },
-      { match: ["Partial Inventory", "partial"], rows: 1, cols: 2 },
-      { match: ["TI TO MRR", "TI TO MRR"], rows: 2, cols: 2 },
-      { match: ["Monthly CPR check Mail", "cpr"], rows: 2, cols: 2 },
-      { match: ["Dec visiting plan", "dec visiting", "visiting plan"], rows: 2, cols: 2 },
+      { match: ["pos check"], rows: 2, cols: 2 },
+      { match: ["partial inventory", "partial"], rows: 1, cols: 2 },
+      { match: ["ti to mrr", "tito", "ti-to-mrr", "mrr"], rows: 2, cols: 2 },
+      { match: ["monthly cpr check mail", "cpr"], rows: 2, cols: 2 },
+      { match: ["dec visiting plan",], rows: 2, cols: 2 },
       { match: ["ic name"], rows: 1, cols: 2 },
       { match: ["daily cash checking", "cash checking", "ডেইলি ক্যাশ"], rows: 2, cols: 1 },
       { match: ["manual", "ম্যানুয়াল", "ম্যানুয়াল"], rows: 2, cols: 1 },
       { match: ["wrong mrr", "রং এমআরআর"], rows: 2, cols: 1 },
-      { match: ["DS RTV", "dsr"], rows: 2, cols: 1 },
-      { match: ["Damage & Expire", "expiry", "ড্যামেজ"], rows: 2, cols: 3 },
+      { match: ["ds rtv", "dsr"], rows: 2, cols: 1 },
+      { match: ["damage & expire", "damage", "expiry", "ড্যামেজ"], rows: 2, cols: 3 },
       { match: ["negative stock", "negative", "নেগেটিভ"], rows: 3, cols: 2 },
       { match: ["online meeting", "meeting", "অনলাইন মিটিং"], rows: 2, cols: 0 },
       { match: ["category", "ক্যাটাগরি"], rows: 2, cols: 2 },
@@ -595,6 +486,7 @@
 
     let currentWsSheet = "";
     let currentWsPayload = { rows: [], headerRows: 1, lockCols: 2, info: "" };
+    let activeLockMeta = { hdrCount: 1, lockCols: 2 };
     const wsCache = {};
 
     let splashHidden = false;
@@ -609,15 +501,11 @@
       } catch (_) {}
     }
 
-    function sleep(ms) {
-      return new Promise(resolve => setTimeout(resolve, ms));
-    }
+    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 
     function getEffectiveDepositKeys(now = new Date()) {
       const effective = new Date(now);
-      if (effective.getHours() < ROLLOVER_HOUR) {
-        effective.setDate(effective.getDate() - 1);
-      }
+      if (effective.getHours() < ROLLOVER_HOUR) effective.setDate(effective.getDate() - 1);
       const months = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
       const day = effective.getDate();
       const dd = String(day).padStart(2, "0");
@@ -626,7 +514,7 @@
     }
 
     function normalizeSheetName(name) {
-      return String(name || "").toLowerCase().replace(/\s+/g, " ").trim();
+      return String(name || "").toLowerCase().replace(/\.+$/g, "").replace(/\s+/g, " ").trim();
     }
 
     function getSheetLockConfig(name) {
@@ -640,8 +528,7 @@
     }
 
     function isPosCheckSheet(name) {
-      const n = normalizeSheetName(name);
-      return n === "pos check..." || n.startsWith("pos check...");
+      return normalizeSheetName(name).startsWith("pos check");
     }
 
     function esc(s) {
@@ -711,9 +598,7 @@
         initWorkingSummary();
       } else if (currentMode === "info") {
         const frame = document.getElementById("infoSheetFrame");
-        if (frame) {
-          frame.src = `${INFO_SHEET_URL}&_t=${Date.now()}`;
-        }
+        if (frame) frame.src = `${INFO_SHEET_URL}&_t=${Date.now()}`;
       }
     }
 
@@ -904,6 +789,8 @@
       document.getElementById("wsDetailView").style.display = "block";
       document.getElementById("wsActiveLabel").textContent = name;
       document.getElementById("wsSearchBox").value = "";
+      const wrap = document.getElementById("wsGridWrap");
+      if (wrap) { wrap.scrollTop = 0; wrap.scrollLeft = 0; }
 
       if (wsCache[name]) {
         currentWsPayload = wsCache[name];
@@ -918,17 +805,13 @@
         const rows = (raw && Array.isArray(raw.rows)) ? raw.rows : (Array.isArray(raw) ? raw : []);
         const cfg = getSheetLockConfig(name);
 
-        const hdrCount = cfg
-          ? cfg.rows
-          : Number((raw && raw.headerRows) || 1);
-        const lockCols = cfg
-          ? cfg.cols
-          : Number((raw && raw.lockCols) != null ? raw.lockCols : 2);
+        const hdrCount = cfg ? cfg.rows : Number((raw && raw.headerRows) ?? 1);
+        const lockCols = cfg ? cfg.cols : Number((raw && raw.lockCols) ?? 2);
 
         const normalized = {
           rows,
-          headerRows: hdrCount,
-          lockCols,
+          headerRows: isNaN(hdrCount) ? 1 : hdrCount,
+          lockCols: isNaN(lockCols) ? 2 : lockCols,
           info: (raw && raw.info) ? String(raw.info) : ""
         };
         wsCache[name] = normalized;
@@ -963,50 +846,75 @@
       }
 
       const hdrCount = Math.min(Math.max(headerRows, 0), rows.length);
-      const effectiveLockCols = Math.min(Math.max(lockCols, 0), 2);
+      const effectiveLockCols = Math.min(Math.max(lockCols, 0), Math.max(cols - 1, 0), 6);
+      activeLockMeta = { hdrCount, lockCols: effectiveLockCols };
 
       let tbl = `<table id='wsTable' class='bold-sheet-table'><tbody>`;
       for (let rIdx = 0; rIdx < rows.length; rIdx++) {
         const row = rows[rIdx] || [];
         const isHeaderRow = rIdx < hdrCount;
-        tbl += `<tr class='${isHeaderRow ? "hdr-row" : "data-row"}'>`;
+        const isLastHeaderRow = hdrCount > 0 && rIdx === hdrCount - 1;
+        tbl += `<tr class='${isHeaderRow ? "hdr-row" : "data-row"}${isLastHeaderRow ? " hdr-row-edge" : ""}'>`;
+
         for (let cIdx = 0; cIdx < cols; cIdx++) {
           const cell = row[cIdx];
           const val = (cell && typeof cell === "object") ? cell.v : (cell || "");
           const isColLocked = cIdx < effectiveLockCols;
+          const isLastLockCol = effectiveLockCols > 0 && cIdx === effectiveLockCols - 1;
           const locked = isHeaderRow || isColLocked;
           const rowNum = (cell && cell.r) ? cell.r : (rIdx + 1);
           const colNum = (cell && cell.c) ? cell.c : (cIdx + 1);
-          const lockClass = isColLocked ? ` lock-col-${cIdx}` : "";
+
+          const classes = [];
+          if (isColLocked) classes.push("lock-col");
+          if (isLastLockCol) classes.push("lock-col-edge");
 
           if (locked) {
-            tbl += `<td class='locked-cell${lockClass}'>${esc(val)}</td>`;
+            classes.push("locked-cell");
+            tbl += `<td class='${classes.join(" ")}'>${esc(val)}</td>`;
           } else {
-            tbl += `<td class='edit-cell${lockClass}' data-r='${rowNum}' data-c='${colNum}' data-old='${esc(val)}' onclick='startWsEdit(this)' onblur='saveWsCell(this)' onkeydown='if(event.key==="Enter"){event.preventDefault();this.blur();}'>${esc(val)}</td>`;
+            classes.push("edit-cell");
+            tbl += `<td class='${classes.join(" ")}' data-r='${rowNum}' data-c='${colNum}' data-old='${esc(val)}' onclick='startWsEdit(this)' onblur='saveWsCell(this)' onkeydown='if(event.key==="Enter"){event.preventDefault();this.blur();}'>${esc(val)}</td>`;
           }
         }
         tbl += "</tr>";
       }
       tbl += "</tbody></table>";
       document.getElementById("wsGridArea").innerHTML = tbl;
-      requestAnimationFrame(() => applyStickyOffsets(hdrCount, effectiveLockCols));
+
+      requestAnimationFrame(() => {
+        applyStickyOffsets(hdrCount, effectiveLockCols);
+        setTimeout(() => applyStickyOffsets(hdrCount, effectiveLockCols), 120);
+      });
     }
 
     function applyStickyOffsets(hdrCount, effectiveLockCols) {
       const table = document.getElementById("wsTable");
       if (!table) return;
 
+      const rowCount = table.rows.length;
+      if (!rowCount) return;
+
+      // কলামের প্রস্থ হিসাব (colSpan === 1 এমন সেলগুলোকে অগ্রাধিকার)
       const colWidths = [];
       for (let c = 0; c < effectiveLockCols; c++) {
         let maxW = 0;
-        for (let r = 0; r < table.rows.length; r++) {
+        for (let r = 0; r < rowCount; r++) {
           const cell = table.rows[r].cells[c];
-          if (cell) {
-            const w = cell.getBoundingClientRect().width;
-            if (w > maxW) maxW = w;
+          if (!cell || cell.colSpan > 1) continue;
+          const w = Math.ceil(cell.getBoundingClientRect().width);
+          if (w > maxW) maxW = w;
+        }
+        if (!maxW) {
+          for (let r = 0; r < rowCount; r++) {
+            const cell = table.rows[r].cells[c];
+            if (cell) {
+              const w = Math.ceil(cell.getBoundingClientRect().width / (cell.colSpan || 1));
+              if (w > maxW) maxW = w;
+            }
           }
         }
-        colWidths[c] = maxW || (c === 0 ? 56 : 90);
+        colWidths[c] = maxW || (c === 0 ? 64 : 96);
       }
 
       const leftOffsets = [];
@@ -1016,35 +924,54 @@
         leftAcc += colWidths[c];
       }
 
+      // হেডার রো-গুলোর উচ্চতা ও sticky top
+      const rowHeights = [];
       let topAcc = 0;
-      for (let h = 0; h < hdrCount; h++) {
+      for (let h = 0; h < Math.min(hdrCount, rowCount); h++) {
         const tr = table.rows[h];
-        if (!tr) break;
-        const hHeight = tr.getBoundingClientRect().height || 30;
-        Array.from(tr.cells).forEach((td, cIdx) => {
-          td.style.position = "sticky";
-          td.style.top = `${topAcc}px`;
-          if (cIdx < effectiveLockCols) {
-            td.style.left = `${leftOffsets[cIdx]}px`;
-            td.style.zIndex = 35;
-          } else {
-            td.style.zIndex = 25;
-          }
-        });
+        const hHeight = Math.ceil(tr.getBoundingClientRect().height) || 30;
+        rowHeights[h] = topAcc;
         topAcc += hHeight;
       }
 
-      for (let r = hdrCount; r < table.rows.length; r++) {
-        const cells = table.rows[r].cells;
-        for (let c = 0; c < effectiveLockCols; c++) {
-          if (cells[c]) {
-            cells[c].style.position = "sticky";
-            cells[c].style.left = `${leftOffsets[c]}px`;
-            cells[c].style.zIndex = 15;
+      for (let r = 0; r < rowCount; r++) {
+        const tr = table.rows[r];
+        const isHdr = r < hdrCount;
+        const cells = tr.cells;
+
+        for (let c = 0; c < cells.length; c++) {
+          const td = cells[c];
+          const isColLocked = c < effectiveLockCols;
+
+          // রিসেট
+          td.style.position = "";
+          td.style.top = "";
+          td.style.left = "";
+          td.style.zIndex = "";
+
+          if (isHdr && isColLocked) {
+            td.style.position = "sticky";
+            td.style.top = `${rowHeights[r]}px`;
+            td.style.left = `${leftOffsets[c]}px`;
+            td.style.zIndex = "40";
+          } else if (isHdr) {
+            td.style.position = "sticky";
+            td.style.top = `${rowHeights[r]}px`;
+            td.style.zIndex = "30";
+          } else if (isColLocked) {
+            td.style.position = "sticky";
+            td.style.left = `${leftOffsets[c]}px`;
+            td.style.zIndex = "20";
           }
         }
       }
     }
+
+    window.addEventListener("resize", () => {
+      if (currentMode === "ws" && document.getElementById("wsDetailView").style.display !== "none") {
+        applyStickyOffsets(activeLockMeta.hdrCount, activeLockMeta.lockCols);
+      }
+    });
 
     function startWsEdit(td) {
       if (td.getAttribute("contenteditable") === "true") return;
@@ -1069,6 +996,7 @@
           tr.classList.remove("match");
         }
       });
+      requestAnimationFrame(() => applyStickyOffsets(activeLockMeta.hdrCount, activeLockMeta.lockCols));
     }
 
     async function saveWsCell(td) {
