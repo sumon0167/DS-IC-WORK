@@ -154,6 +154,7 @@
       border-radius: 8px;
       font-size: 16px;
       background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
       outline: none;
     }
 
@@ -179,13 +180,13 @@
     .edit-btn { background: #1a73e8; color: #fff; border: none; padding: 8px 13px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
 
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 200; justify-content: center; align-items: center; padding: 15px; }
-    .modal-box { background: #fff; width: 100%; max-width: 380px; border-radius: 12px; padding: 18px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+    .modal-box { background: #fff; color: #0f172a; width: 100%; max-width: 380px; border-radius: 12px; padding: 18px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
     .modal-title { margin: 0 0 12px; font-size: 16px; font-weight: 700; border-bottom: 1px solid #eee; padding-bottom: 8px; }
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 12px; font-weight: 600; color: #444; margin-bottom: 4px; }
-    .field input { width: 100%; padding: 8px 10px; border: 1px solid #bbb; border-radius: 6px; font-size: 16px; }
+    .field input { width: 100%; padding: 8px 10px; border: 1px solid #bbb; border-radius: 6px; font-size: 16px; background: #fff; color: #0f172a; }
     .modal-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
-    .btn-cancel { padding: 8px 14px; border: 1px solid #ccc; background: #f5f5f5; border-radius: 6px; cursor: pointer; }
+    .btn-cancel { padding: 8px 14px; border: 1px solid #ccc; background: #f5f5f5; color: #111; border-radius: 6px; cursor: pointer; }
     .btn-save { padding: 8px 16px; border: none; background: #0d8a4f; color: #fff; font-weight: 600; border-radius: 6px; cursor: pointer; }
 
     #wsSection, #infoSection { display: none; }
@@ -277,6 +278,7 @@
       white-space: nowrap;
       text-align: left;
       background: #ffffff;
+      color: #0f172a;
       font-weight: 700;
     }
     .bold-sheet-table tr.hdr-row td {
@@ -284,7 +286,7 @@
       color: #0f172a;
       font-weight: 800;
     }
-    .bold-sheet-table tr.match td { background: #fef08a !important; }
+    .bold-sheet-table tr.match td { background: #fef08a !important; color: #0f172a !important; }
     .bold-sheet-table tr.hide { display: none; }
 
     .bold-sheet-table td.edit-cell {
@@ -297,6 +299,7 @@
     .bold-sheet-table td.editing-now {
       outline: 2px solid #0d8a4f;
       background: #f0fdf4 !important;
+      color: #0f172a !important;
       cursor: text;
       font-size: 16px;
       padding: 6px 8px;
@@ -331,6 +334,154 @@
     .loading { text-align: center; padding: 25px; color: #1e293b; font-size: 14px; font-weight: 600; }
     .err-box { text-align: center; padding: 20px; color: #b91c1c; font-size: 13.5px; background: rgba(255,255,255,0.85); margin: 12px; border-radius: 10px; }
     .retry-btn { margin-top: 10px; background: #0d8a4f; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; font-size: 13px; cursor: pointer; }
+
+    /* =========================================
+       AUTO DARK THEME (Follows Device Setting)
+       ========================================= */
+    @media (prefers-color-scheme: dark) {
+      html, body {
+        background: linear-gradient(135deg, #0b1120 0%, #0f172a 50%, #1e293b 100%);
+        color: #f1f5f9;
+      }
+
+      .date-tabs {
+        background: rgba(15, 23, 42, 0.85);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      }
+      .date-btn {
+        background: #1e293b;
+        color: #4ade80;
+        border-color: #22c55e;
+      }
+      .date-btn.active {
+        background: #0d8a4f;
+        color: #fff;
+        border-color: #0d8a4f;
+      }
+
+      .search-wrap input,
+      #wsSearchBox {
+        background: rgba(30, 41, 59, 0.95);
+        color: #f1f5f9;
+        border-color: rgba(74, 222, 128, 0.35);
+      }
+      .search-wrap input::placeholder,
+      #wsSearchBox::placeholder {
+        color: #94a3b8;
+      }
+
+      .card,
+      .sheet-card {
+        background: rgba(30, 41, 59, 0.92);
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        color: #f1f5f9;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4);
+      }
+      .sheet-card {
+        border-left: 5px solid #22c55e;
+      }
+      .arrow {
+        color: #4ade80;
+      }
+      .outlet-name {
+        color: #f8fafc;
+      }
+      .col-group {
+        color: #e2e8f0;
+      }
+      .col-group.calc-col {
+        border-left-color: rgba(148, 163, 184, 0.3);
+      }
+      .col-group span.lbl {
+        color: #94a3b8;
+      }
+
+      .modal-box {
+        background: #1e293b;
+        color: #f1f5f9;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+      }
+      .modal-title {
+        border-bottom-color: rgba(148, 163, 184, 0.25);
+      }
+      .field label {
+        color: #cbd5e1;
+      }
+      .field input {
+        background: #0f172a;
+        color: #f8fafc;
+        border-color: #475569;
+      }
+      .btn-cancel {
+        background: #334155;
+        color: #f1f5f9;
+        border-color: #475569;
+      }
+
+      .info-frame-wrap {
+        background: #0f172a;
+      }
+
+      .sub-header {
+        background: rgba(15, 23, 42, 0.88);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      }
+      .back-sheets-btn {
+        background: #334155;
+        color: #f1f5f9;
+        border-color: #475569;
+      }
+      .active-sheet-label {
+        color: #4ade80;
+      }
+      .info-bar {
+        background: rgba(6, 78, 59, 0.85);
+        color: #d1fae5;
+        border-bottom-color: #059669;
+      }
+
+      table.bold-sheet-table {
+        background: #0f172a;
+      }
+      .bold-sheet-table th,
+      .bold-sheet-table td {
+        border-right-color: #334155;
+        border-bottom-color: #334155;
+        background: #1e293b;
+        color: #f1f5f9;
+      }
+      .bold-sheet-table tr.hdr-row td,
+      .bold-sheet-table tr.hdr-row td.locked-cell {
+        background: #0f172a;
+        color: #f8fafc;
+      }
+      .bold-sheet-table td.edit-cell {
+        background: #1e293b;
+        color: #f1f5f9;
+      }
+      .bold-sheet-table td.locked-cell {
+        background: #0f172a;
+        color: #cbd5e1;
+      }
+      .bold-sheet-table tr.match td {
+        background: #854d0e !important;
+        color: #fef9c3 !important;
+      }
+      .bold-sheet-table td.editing-now {
+        outline: 2px solid #22c55e;
+        background: #064e3b !important;
+        color: #ecfdf5 !important;
+      }
+
+      .loading {
+        color: #cbd5e1;
+      }
+      .err-box {
+        background: rgba(30, 41, 59, 0.95);
+        color: #fca5a5;
+        border: 1px solid rgba(248, 113, 113, 0.35);
+      }
+    }
   </style>
 </head>
 <body>
