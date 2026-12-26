@@ -642,4 +642,319 @@
       container.innerHTML = "";
       list.forEach(item => {
         const pbVal = toNum(item.pb);
-        const depVal
+        const depVal = toNum(item.deposit);
+        const apbShow = (item.apb && item.apb !== "-" && item.apb !== "0") ? item.apb : fmtNum(pbVal + depVal);
+        const adpShow = (item.adp && item.adp !== "-" && item.adp !== "0") ? item.adp : fmtNum(depVal);
+        const ratioShow = (item.ratio && item.ratio !== "0%" && item.ratio !== "-")
+          ? item.ratio
+          : ((pbVal + depVal) > 0 ? Math.round((depVal / (pbVal + depVal)) * 100) + "%" : "0%");
+        const balShow = (item.balance && item.balance !== "-" && item.balance !== "0") ? item.balance : fmtNum(pbVal);
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-body-row">
+            <div class="outlet-name">${esc(item.outlet)}</div>
+            <div class="col-group">
+              <span class="lbl">IC Name:</span> ${esc(item.icName || "-")}<br>
+              <span class="lbl">PB:</span> ${esc(item.pb || "0")}<br>
+              <span class="lbl">Deposit:</span> ${esc(item.deposit || "0")}
+            </div>
+            <div class="col-group calc-col">
+              <span class="lbl">APB:</span> ${esc(apbShow)}<br>
+              <span class="lbl">ADP:</span> ${esc(adpShow)}<br>
+              <span class="lbl">%:</span> ${esc(ratioShow)}<br>
+              <span class="lbl">Hand Balance:</span> ${esc(balShow)}
+            </div>
+          </div>
+          <button class="edit-btn" onclick='openDepModal(${JSON.stringify(item).replace(/'/g, "&#39;")})'>Edit</button>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function cleanNum(val) { return (val || "").toString().replace(/,/g, "").trim(); }
+    function openDepModal(item) {
+      editingRowNum = item.row;
+      document.getElementById("modalOutletTitle").textContent = `${item.outlet} (${activeDepSheet})`;
+      document.getElementById("f_pb").value = cleanNum(item.pb);
+      document.getElementById("f_mrBank").value = cleanNum(item.mrBank);
+      document.getElementById("f_mrHo").value = cleanNum(item.mrHo);
+      document.getElementById("f_remarks").value = item.remarks || "";
+      document.getElementById("editModal").style.display = "flex";
+    }
+    function closeModal() { document.getElementById("editModal").style.display = "none"; }
+
+    async function saveDepositRow() {
+      const btn = document.getElementById("saveBtn");
+      btn.disabled = true;
+      btn.textContent = "সেভ হচ্ছে...";
+      const payload = {
+        sheet: activeDepSheet,
+        row: editingRowNum,
+        pb: document.getElementById("f_pb").value,
+        mrBank: document.getElementById("f_mrBank").value,
+        mrHo: document.getElementById("f_mrHo").value,
+        remarks: document.getElementById("f_remarks").value
+      };
+      try {
+        await fetch(DEPOSIT_API, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+      } catch (_) {}
+      finally {
+        btn.disabled = false;
+        btn.textContent = "সেভ করুন";
+        closeModal();
+        delete depCache[activeDepSheet];
+        setTimeout(() => loadDepSheet(activeDepSheet, null, true), 1000);
+      }
+    }
+
+    async function initWorkingSummary() {
+      wsLoaded = true;
+      document.getElementById("wsSheetList").innerHTML = `<div class="loading">শিট তালিকা লোড হচ্ছে...</div>`;
+      try {
+        const sheets = await fetchJsonWithTimeout(`${WS_API}?action=getSheets&_=${Date.now()}`, 20000);
+        const listDiv = document.getElementById("wsSheetList");
+        listDiv.innerHTML = "";
+        if (!Array.isArray(sheets) || !sheets.length) {
+          listDiv.innerHTML = "<div class='loading'>কোনো শিট পাওয়া যায়নি</div>";
+          return;
+        }
+        sheets.forEach(name => {
+          const card = document.createElement("div");
+          card.className = "sheet-card";
+          card.innerHTML = `<span>${esc(name)}</span><span class="arrow">›</span>`;
+          card.onclick = () => enterWsSheet(name);
+          listDiv.appendChild(card);
+        });
+      } catch (e) {
+        document.getElementById("wsSheetList").innerHTML = `
+          <div class="err-box">শিট লোড হয়নি: ${esc(e.message)}<br>
+          <button class="retry-btn" onclick="forceReloadCurrent()">আবার চেষ্টা করুন</button></div>`;
+      }
+    }
+
+    function backToWsList() {
+      document.getElementById("wsDetailView").style.display = "none";
+      document.getElementById("wsInfoBar").style.display = "none";
+      document.getElementById("wsSheetList").style.display = "flex";
+    }
+
+    async function enterWsSheet(name) {
+      currentWsSheet = name;
+      document.getElementById("wsSheetList").style.display = "none";
+      document.getElementById("wsDetailView").style.display = "block";
+      document.getElementById("wsActiveLabel").textContent = name;
+      document.getElementById("wsSearchBox").value = "";
+
+      if (wsCache[name]) {
+        currentWsPayload = wsCache[name];
+        renderWsRows();
+        return;
+      }
+
+      document.getElementById("wsInfoBar").style.display = "none";
+      document.getElementById("wsGridArea").innerHTML = `<div class="loading">${esc(name)} লোড হচ্ছে...</div>`;
+      try {
+        const raw = await fetchJsonWithTimeout(`${WS_API}?action=getData&sheet=${encodeURIComponent(name)}&_=${Date.now()}`, 40000);
+        const rows = (raw && Array.isArray(raw.rows)) ? raw.rows : (Array.isArray(raw) ? raw : []);
+        const cfg = getSheetLockConfig(name);
+
+        const hdrCount = cfg
+          ? cfg.rows
+          : Number((raw && raw.headerRows) || 1);
+        const lockCols = cfg
+          ? cfg.cols
+          : Number((raw && raw.lockCols) != null ? raw.lockCols : 2);
+
+        const normalized = {
+          rows,
+          headerRows: hdrCount,
+          lockCols,
+          info: (raw && raw.info) ? String(raw.info) : ""
+        };
+        wsCache[name] = normalized;
+        currentWsPayload = normalized;
+        renderWsRows();
+      } catch (e) {
+        document.getElementById("wsGridArea").innerHTML = `
+          <div class="err-box">ডেটা লোড হয়নি: ${esc(e.message)}<br>
+          <button class="retry-btn" onclick="enterWsSheet('${esc(name)}')">আবার চেষ্টা করুন</button></div>`;
+      }
+    }
+
+    function renderWsRows() {
+      const { rows, headerRows, lockCols, info } = currentWsPayload;
+      const isPos = isPosCheckSheet(currentWsSheet);
+      const infoBar = document.getElementById("wsInfoBar");
+      if (isPos && info) {
+        infoBar.textContent = info;
+        infoBar.style.display = "block";
+      } else {
+        infoBar.style.display = "none";
+      }
+
+      if (!Array.isArray(rows) || !rows.length) {
+        document.getElementById("wsGridArea").innerHTML = "<div class='loading'>এই শিটে কোনো ডেটা নেই</div>";
+        return;
+      }
+
+      let cols = 0;
+      for (let i = 0; i < rows.length; i++) {
+        if (Array.isArray(rows[i]) && rows[i].length > cols) cols = rows[i].length;
+      }
+
+      const hdrCount = Math.min(Math.max(headerRows, 0), rows.length);
+      const effectiveLockCols = Math.min(Math.max(lockCols, 0), 2);
+
+      let tbl = `<table id='wsTable' class='bold-sheet-table'><tbody>`;
+      for (let rIdx = 0; rIdx < rows.length; rIdx++) {
+        const row = rows[rIdx] || [];
+        const isHeaderRow = rIdx < hdrCount;
+        tbl += `<tr class='${isHeaderRow ? "hdr-row" : "data-row"}'>`;
+        for (let cIdx = 0; cIdx < cols; cIdx++) {
+          const cell = row[cIdx];
+          const val = (cell && typeof cell === "object") ? cell.v : (cell || "");
+          const isColLocked = cIdx < effectiveLockCols;
+          const locked = isHeaderRow || isColLocked;
+          const rowNum = (cell && cell.r) ? cell.r : (rIdx + 1);
+          const colNum = (cell && cell.c) ? cell.c : (cIdx + 1);
+          const lockClass = isColLocked ? ` lock-col-${cIdx}` : "";
+
+          if (locked) {
+            tbl += `<td class='locked-cell${lockClass}'>${esc(val)}</td>`;
+          } else {
+            tbl += `<td class='edit-cell${lockClass}' data-r='${rowNum}' data-c='${colNum}' data-old='${esc(val)}' onclick='startWsEdit(this)' onblur='saveWsCell(this)' onkeydown='if(event.key==="Enter"){event.preventDefault();this.blur();}'>${esc(val)}</td>`;
+          }
+        }
+        tbl += "</tr>";
+      }
+      tbl += "</tbody></table>";
+      document.getElementById("wsGridArea").innerHTML = tbl;
+      requestAnimationFrame(() => applyStickyOffsets(hdrCount, effectiveLockCols));
+    }
+
+    function applyStickyOffsets(hdrCount, effectiveLockCols) {
+      const table = document.getElementById("wsTable");
+      if (!table) return;
+
+      const colWidths = [];
+      for (let c = 0; c < effectiveLockCols; c++) {
+        let maxW = 0;
+        for (let r = 0; r < table.rows.length; r++) {
+          const cell = table.rows[r].cells[c];
+          if (cell) {
+            const w = cell.getBoundingClientRect().width;
+            if (w > maxW) maxW = w;
+          }
+        }
+        colWidths[c] = maxW || (c === 0 ? 56 : 90);
+      }
+
+      const leftOffsets = [];
+      let leftAcc = 0;
+      for (let c = 0; c < effectiveLockCols; c++) {
+        leftOffsets[c] = leftAcc;
+        leftAcc += colWidths[c];
+      }
+
+      let topAcc = 0;
+      for (let h = 0; h < hdrCount; h++) {
+        const tr = table.rows[h];
+        if (!tr) break;
+        const hHeight = tr.getBoundingClientRect().height || 30;
+        Array.from(tr.cells).forEach((td, cIdx) => {
+          td.style.position = "sticky";
+          td.style.top = `${topAcc}px`;
+          if (cIdx < effectiveLockCols) {
+            td.style.left = `${leftOffsets[cIdx]}px`;
+            td.style.zIndex = 35;
+          } else {
+            td.style.zIndex = 25;
+          }
+        });
+        topAcc += hHeight;
+      }
+
+      for (let r = hdrCount; r < table.rows.length; r++) {
+        const cells = table.rows[r].cells;
+        for (let c = 0; c < effectiveLockCols; c++) {
+          if (cells[c]) {
+            cells[c].style.position = "sticky";
+            cells[c].style.left = `${leftOffsets[c]}px`;
+            cells[c].style.zIndex = 15;
+          }
+        }
+      }
+    }
+
+    function startWsEdit(td) {
+      if (td.getAttribute("contenteditable") === "true") return;
+      td.setAttribute("contenteditable", "true");
+      td.classList.add("editing-now");
+      td.focus();
+    }
+
+    function searchWsOutlet() {
+      const q = document.getElementById("wsSearchBox").value.trim().toLowerCase();
+      const trs = document.querySelectorAll("#wsTable tbody tr.data-row");
+      trs.forEach(tr => {
+        if (!q) {
+          tr.classList.remove("hide", "match");
+          return;
+        }
+        if (tr.textContent.toLowerCase().includes(q)) {
+          tr.classList.remove("hide");
+          tr.classList.add("match");
+        } else {
+          tr.classList.add("hide");
+          tr.classList.remove("match");
+        }
+      });
+    }
+
+    async function saveWsCell(td) {
+      td.removeAttribute("contenteditable");
+      td.classList.remove("editing-now");
+      const newVal = td.textContent.trim();
+      const oldVal = td.getAttribute("data-old") || "";
+      if (newVal === oldVal) return;
+
+      try {
+        await fetch(WS_API, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            sheet: currentWsSheet,
+            row: td.getAttribute("data-r"),
+            col: td.getAttribute("data-c"),
+            value: newVal
+          })
+        });
+        td.setAttribute("data-old", newVal);
+        delete wsCache[currentWsSheet];
+      } catch (_) {
+        td.textContent = oldVal;
+      }
+    }
+
+    (async function bootApp() {
+      const safetyTimer = setTimeout(hideSplash, MAX_SPLASH_MS);
+      const minTimer = sleep(MIN_SPLASH_MS);
+      const depositTask = initDeposit();
+
+      initWorkingSummary().catch(() => {});
+
+      await Promise.allSettled([depositTask, minTimer]);
+      clearTimeout(safetyTimer);
+      hideSplash();
+    })();
+  </script>
+</body>
+</html>
