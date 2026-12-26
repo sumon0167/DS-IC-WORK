@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>DS-IC-WORK</title>
   <style>
     * { box-sizing: border-box; }
@@ -210,28 +210,18 @@
     }
     .arrow { color: #0d8a4f; font-weight: bold; font-size: 18px; }
 
-    /* Info Locked Full-Screen Google Sheet View */
+    /* Info Full-Screen Google Sheet View (Original Interactive View) */
     .info-frame-wrap {
-      position: relative;
-      width: 100vw;
+      width: 100%;
       height: calc(100vh - 46px);
       background: #fff;
       overflow: hidden;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
     }
     .info-frame-wrap iframe {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 1280px;
-      height: 820px;
+      width: 100%;
+      height: 100%;
       border: none;
       display: block;
-      transform-origin: top left;
-      pointer-events: none;
-      touch-action: none;
     }
 
     #wsDetailView { display: none; }
@@ -543,7 +533,7 @@
   </div>
 
   <div id="infoSection">
-    <div class="info-frame-wrap" id="infoFrameWrap">
+    <div class="info-frame-wrap">
       <iframe
         id="infoSheetFrame"
         src="https://docs.google.com/spreadsheets/d/1eVoJtKQh6Tp0ky-GfzCqDweIFS0QtAj2wfWTiUyCgsU/preview?gid=0"
@@ -622,36 +612,6 @@
     function sleep(ms) {
       return new Promise(resolve => setTimeout(resolve, ms));
     }
-
-    function fitInfoFrameToScreen() {
-      const wrap = document.getElementById("infoFrameWrap");
-      const frame = document.getElementById("infoSheetFrame");
-      if (!wrap || !frame) return;
-
-      const wrapW = wrap.clientWidth || window.innerWidth;
-      const wrapH = Math.max(200, window.innerHeight - 46);
-      wrap.style.height = `${wrapH}px`;
-
-      const baseW = 1280;
-      const baseH = 820;
-      const scale = Math.min(wrapW / baseW, wrapH / baseH);
-      const offsetX = Math.max(0, (wrapW - baseW * scale) / 2);
-
-      frame.style.width = `${baseW}px`;
-      frame.style.height = `${baseH}px`;
-      frame.style.transform = `translate(${offsetX}px, 0px) scale(${scale})`;
-    }
-
-    window.addEventListener("resize", () => {
-      if (currentMode === "info") fitInfoFrameToScreen();
-    });
-
-    document.addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
-    document.addEventListener("touchmove", e => {
-      if (currentMode === "info" && e.touches.length > 1) {
-        e.preventDefault();
-      }
-    }, { passive: false });
 
     function getEffectiveDepositKeys(now = new Date()) {
       const effective = new Date(now);
@@ -736,7 +696,6 @@
         document.getElementById("btnModeInfo").classList.add("active");
         document.getElementById("infoSection").style.display = "block";
         document.body.style.paddingBottom = "0px";
-        fitInfoFrameToScreen();
       }
     }
 
@@ -754,7 +713,6 @@
         const frame = document.getElementById("infoSheetFrame");
         if (frame) {
           frame.src = `${INFO_SHEET_URL}&_t=${Date.now()}`;
-          fitInfoFrameToScreen();
         }
       }
     }
