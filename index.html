@@ -80,10 +80,9 @@
       white-space: nowrap;
       line-height: 1.1;
     }
-    .mode-btn.ho-btn {
-      padding: 5px 5px;
-      font-size: 10.5px;
-      letter-spacing: -0.2px;
+    .mode-btn.info-btn {
+      padding: 5px 8px;
+      font-size: 11px;
     }
     .mode-btn.active { background: #fff; color: #0d8a4f; border-color: #fff; }
 
@@ -189,7 +188,7 @@
     .btn-cancel { padding: 8px 14px; border: 1px solid #ccc; background: #f5f5f5; border-radius: 6px; cursor: pointer; }
     .btn-save { padding: 8px 16px; border: none; background: #0d8a4f; color: #fff; font-weight: 600; border-radius: 6px; cursor: pointer; }
 
-    #wsSection, #hoMeetingSection { display: none; }
+    #wsSection, #infoSection { display: none; }
     .vertical-sheets { padding: 12px; display: flex; flex-direction: column; gap: 9px; }
     .sheet-card {
       background: rgba(255, 255, 255, 0.88);
@@ -210,59 +209,18 @@
     }
     .arrow { color: #0d8a4f; font-weight: bold; font-size: 18px; }
 
-    /* HO Meeting Full-Screen Readable View */
-    .ho-container {
-      padding: 8px 10px;
-      min-height: calc(100vh - 54px);
-    }
-    .ho-card {
-      background: rgba(255, 255, 255, 0.96);
-      border-radius: 10px;
+    /* Info Full-Screen Google Sheet View */
+    .info-frame-wrap {
+      width: 100%;
+      height: calc(100vh - 46px);
+      background: #fff;
       overflow: hidden;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-      border: 1px solid rgba(13, 138, 79, 0.25);
     }
-    .ho-header {
-      background: #a9d08e;
-      color: #0f172a;
-      padding: 8px 10px;
-      font-size: 13.5px;
-      font-weight: 800;
-      text-align: center;
-      border-bottom: 2px solid #0d8a4f;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 6px 14px;
-    }
-    .ho-list {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    .ho-list li {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 5.5px 10px;
-      font-size: 12px;
-      line-height: 1.32;
-      color: #0f172a;
-      font-weight: 600;
-      border-bottom: 1px solid #e2e8f0;
-    }
-    .ho-list li:nth-child(even) {
-      background: #f8fafc;
-    }
-    .ho-list li:last-child {
-      border-bottom: none;
-    }
-    .ho-num {
-      min-width: 20px;
-      font-weight: 800;
-      color: #0d8a4f;
-      text-align: right;
-      flex-shrink: 0;
+    .info-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
     }
 
     #wsDetailView { display: none; }
@@ -377,7 +335,7 @@
     <div class="mode-switch">
       <button class="mode-btn active" id="btnModeDeposit" onclick="switchMode('deposit')">Deposit</button>
       <button class="mode-btn" id="btnModeWS" onclick="switchMode('ws')">Working Summary</button>
-      <button class="mode-btn ho-btn" id="btnModeHO" onclick="switchMode('ho')">HO meeting</button>
+      <button class="mode-btn info-btn" id="btnModeInfo" onclick="switchMode('info')">Info</button>
     </div>
 
     <div class="center-logo-wrap">
@@ -421,34 +379,14 @@
     </div>
   </div>
 
-  <div id="hoMeetingSection">
-    <div class="ho-container">
-      <div class="ho-card">
-        <div class="ho-header">
-          <span>Month closing and year closing meeting</span>
-          <span>Date-23-12-26 By: Md. Anamul Haque </span>
-        </div>
-        <ul class="ho-list">
-          <li><span class="ho-num">1</span><span>Last 2 full inventory report compare Before Next HO meeting</span></li>
-          <li><span class="ho-num">2</span><span>Google sheet update on time</span></li>
-          <li><span class="ho-num">3</span><span>Cash purchse document's maintain mandatory. &amp; Solve it by deposit within week.</span></li>
-          <li><span class="ho-num">4</span><span>Partial inventory compile report will be from last full inventory.others wise deduct full comission</span></li>
-          <li><span class="ho-num">5</span><span>every Wednesday have to entry damage entry selected outlet</span></li>
-          <li><span class="ho-num">6</span><span>26 december will damage entry complete</span></li>
-          <li><span class="ho-num">7</span><span>Duty time go to home not allow.</span></li>
-          <li><span class="ho-num">8</span><span>Punch have to done by yourself.</span></li>
-          <li><span class="ho-num">9</span><span>Manual sales not allow</span></li>
-          <li><span class="ho-num">10</span><span>Complete all pending ti,to mrr, No pending keep in this year.</span></li>
-          <li><span class="ho-num">11</span><span>Full inventory and handover takeover document's maintain and signature mandatory withing recheck time.</span></li>
-          <li><span class="ho-num">12</span><span>Doing year closing working plan for every outlet one by one</span></li>
-          <li><span class="ho-num">13</span><span>No Damage expiry bring to new year, return complete in this year</span></li>
-          <li><span class="ho-num">14</span><span>Solved all negative stock</span></li>
-          <li><span class="ho-num">15</span><span>Clear all RTV with in this month,</span></li>
-          <li><span class="ho-num">16</span><span>before stock in mail from CS Ic must confirm and check by OM</span></li>
-          <li><span class="ho-num">17</span><span>Cash Purchase approval mail must keep CC in Mail .and do not make purchase before deposit previous bill.</span></li>
-          <li><span class="ho-num">18</span><span>Always salary deduction mail sent from OM</span></li>
-        </ul>
-      </div>
+  <div id="infoSection">
+    <div class="info-frame-wrap">
+      <iframe
+        id="infoSheetFrame"
+        src="https://docs.google.com/spreadsheets/d/1eVoJtKQh6Tp0ky-GfzCqDweIFS0QtAj2wfWTiUyCgsU/preview?gid=0"
+        allowfullscreen
+        loading="lazy">
+      </iframe>
     </div>
   </div>
 
@@ -469,6 +407,7 @@
   <script>
     const DEPOSIT_API = "https://script.google.com/macros/s/AKfycbwc4kQruvJlPIEsfdYzMCdt_Joe0wT8l51y3OFifVqo2WexWqojYGOFp4uMD1ICRfQyVQ/exec";
     const WS_API = "https://script.google.com/macros/s/AKfycbyGO15nu7pOkEtVqYZtyw01mubJOOaPMTfFUhqOY9cKCnMgdCyyAxkjSUex7aoF6UPlag/exec";
+    const INFO_SHEET_URL = "https://docs.google.com/spreadsheets/d/1eVoJtKQh6Tp0ky-GfzCqDweIFS0QtAj2wfWTiUyCgsU/preview?gid=0";
 
     const MIN_SPLASH_MS = 800;
     const MAX_SPLASH_MS = 3000;
@@ -584,23 +523,26 @@
       currentMode = mode;
       document.getElementById("btnModeDeposit").classList.remove("active");
       document.getElementById("btnModeWS").classList.remove("active");
-      document.getElementById("btnModeHO").classList.remove("active");
+      document.getElementById("btnModeInfo").classList.remove("active");
 
       document.getElementById("depositSection").style.display = "none";
       document.getElementById("wsSection").style.display = "none";
-      document.getElementById("hoMeetingSection").style.display = "none";
+      document.getElementById("infoSection").style.display = "none";
 
       if (mode === "deposit") {
         document.getElementById("btnModeDeposit").classList.add("active");
         document.getElementById("depositSection").style.display = "block";
+        document.body.style.paddingBottom = "24px";
         if (!depositLoaded) initDeposit();
       } else if (mode === "ws") {
         document.getElementById("btnModeWS").classList.add("active");
         document.getElementById("wsSection").style.display = "block";
+        document.body.style.paddingBottom = "24px";
         if (!wsLoaded) initWorkingSummary();
-      } else if (mode === "ho") {
-        document.getElementById("btnModeHO").classList.add("active");
-        document.getElementById("hoMeetingSection").style.display = "block";
+      } else if (mode === "info") {
+        document.getElementById("btnModeInfo").classList.add("active");
+        document.getElementById("infoSection").style.display = "block";
+        document.body.style.paddingBottom = "0px";
       }
     }
 
@@ -614,8 +556,11 @@
         wsLoaded = false;
         backToWsList();
         initWorkingSummary();
-      } else if (currentMode === "ho") {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (currentMode === "info") {
+        const frame = document.getElementById("infoSheetFrame");
+        if (frame) {
+          frame.src = `${INFO_SHEET_URL}&_t=${Date.now()}`;
+        }
       }
     }
 
@@ -697,319 +642,4 @@
       container.innerHTML = "";
       list.forEach(item => {
         const pbVal = toNum(item.pb);
-        const depVal = toNum(item.deposit);
-        const apbShow = (item.apb && item.apb !== "-" && item.apb !== "0") ? item.apb : fmtNum(pbVal + depVal);
-        const adpShow = (item.adp && item.adp !== "-" && item.adp !== "0") ? item.adp : fmtNum(depVal);
-        const ratioShow = (item.ratio && item.ratio !== "0%" && item.ratio !== "-")
-          ? item.ratio
-          : ((pbVal + depVal) > 0 ? Math.round((depVal / (pbVal + depVal)) * 100) + "%" : "0%");
-        const balShow = (item.balance && item.balance !== "-" && item.balance !== "0") ? item.balance : fmtNum(pbVal);
-
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = `
-          <div class="card-body-row">
-            <div class="outlet-name">${esc(item.outlet)}</div>
-            <div class="col-group">
-              <span class="lbl">IC Name:</span> ${esc(item.icName || "-")}<br>
-              <span class="lbl">PB:</span> ${esc(item.pb || "0")}<br>
-              <span class="lbl">Deposit:</span> ${esc(item.deposit || "0")}
-            </div>
-            <div class="col-group calc-col">
-              <span class="lbl">APB:</span> ${esc(apbShow)}<br>
-              <span class="lbl">ADP:</span> ${esc(adpShow)}<br>
-              <span class="lbl">%:</span> ${esc(ratioShow)}<br>
-              <span class="lbl">Hand Balance:</span> ${esc(balShow)}
-            </div>
-          </div>
-          <button class="edit-btn" onclick='openDepModal(${JSON.stringify(item).replace(/'/g, "&#39;")})'>Edit</button>
-        `;
-        container.appendChild(card);
-      });
-    }
-
-    function cleanNum(val) { return (val || "").toString().replace(/,/g, "").trim(); }
-    function openDepModal(item) {
-      editingRowNum = item.row;
-      document.getElementById("modalOutletTitle").textContent = `${item.outlet} (${activeDepSheet})`;
-      document.getElementById("f_pb").value = cleanNum(item.pb);
-      document.getElementById("f_mrBank").value = cleanNum(item.mrBank);
-      document.getElementById("f_mrHo").value = cleanNum(item.mrHo);
-      document.getElementById("f_remarks").value = item.remarks || "";
-      document.getElementById("editModal").style.display = "flex";
-    }
-    function closeModal() { document.getElementById("editModal").style.display = "none"; }
-
-    async function saveDepositRow() {
-      const btn = document.getElementById("saveBtn");
-      btn.disabled = true;
-      btn.textContent = "সেভ হচ্ছে...";
-      const payload = {
-        sheet: activeDepSheet,
-        row: editingRowNum,
-        pb: document.getElementById("f_pb").value,
-        mrBank: document.getElementById("f_mrBank").value,
-        mrHo: document.getElementById("f_mrHo").value,
-        remarks: document.getElementById("f_remarks").value
-      };
-      try {
-        await fetch(DEPOSIT_API, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-      } catch (_) {}
-      finally {
-        btn.disabled = false;
-        btn.textContent = "সেভ করুন";
-        closeModal();
-        delete depCache[activeDepSheet];
-        setTimeout(() => loadDepSheet(activeDepSheet, null, true), 1000);
-      }
-    }
-
-    async function initWorkingSummary() {
-      wsLoaded = true;
-      document.getElementById("wsSheetList").innerHTML = `<div class="loading">শিট তালিকা লোড হচ্ছে...</div>`;
-      try {
-        const sheets = await fetchJsonWithTimeout(`${WS_API}?action=getSheets&_=${Date.now()}`, 20000);
-        const listDiv = document.getElementById("wsSheetList");
-        listDiv.innerHTML = "";
-        if (!Array.isArray(sheets) || !sheets.length) {
-          listDiv.innerHTML = "<div class='loading'>কোনো শিট পাওয়া যায়নি</div>";
-          return;
-        }
-        sheets.forEach(name => {
-          const card = document.createElement("div");
-          card.className = "sheet-card";
-          card.innerHTML = `<span>${esc(name)}</span><span class="arrow">›</span>`;
-          card.onclick = () => enterWsSheet(name);
-          listDiv.appendChild(card);
-        });
-      } catch (e) {
-        document.getElementById("wsSheetList").innerHTML = `
-          <div class="err-box">শিট লোড হয়নি: ${esc(e.message)}<br>
-          <button class="retry-btn" onclick="forceReloadCurrent()">আবার চেষ্টা করুন</button></div>`;
-      }
-    }
-
-    function backToWsList() {
-      document.getElementById("wsDetailView").style.display = "none";
-      document.getElementById("wsInfoBar").style.display = "none";
-      document.getElementById("wsSheetList").style.display = "flex";
-    }
-
-    async function enterWsSheet(name) {
-      currentWsSheet = name;
-      document.getElementById("wsSheetList").style.display = "none";
-      document.getElementById("wsDetailView").style.display = "block";
-      document.getElementById("wsActiveLabel").textContent = name;
-      document.getElementById("wsSearchBox").value = "";
-
-      if (wsCache[name]) {
-        currentWsPayload = wsCache[name];
-        renderWsRows();
-        return;
-      }
-
-      document.getElementById("wsInfoBar").style.display = "none";
-      document.getElementById("wsGridArea").innerHTML = `<div class="loading">${esc(name)} লোড হচ্ছে...</div>`;
-      try {
-        const raw = await fetchJsonWithTimeout(`${WS_API}?action=getData&sheet=${encodeURIComponent(name)}&_=${Date.now()}`, 40000);
-        const rows = (raw && Array.isArray(raw.rows)) ? raw.rows : (Array.isArray(raw) ? raw : []);
-        const cfg = getSheetLockConfig(name);
-
-        const hdrCount = cfg
-          ? cfg.rows
-          : Number((raw && raw.headerRows) || 1);
-        const lockCols = cfg
-          ? cfg.cols
-          : Number((raw && raw.lockCols) != null ? raw.lockCols : 2);
-
-        const normalized = {
-          rows,
-          headerRows: hdrCount,
-          lockCols,
-          info: (raw && raw.info) ? String(raw.info) : ""
-        };
-        wsCache[name] = normalized;
-        currentWsPayload = normalized;
-        renderWsRows();
-      } catch (e) {
-        document.getElementById("wsGridArea").innerHTML = `
-          <div class="err-box">ডেটা লোড হয়নি: ${esc(e.message)}<br>
-          <button class="retry-btn" onclick="enterWsSheet('${esc(name)}')">আবার চেষ্টা করুন</button></div>`;
-      }
-    }
-
-    function renderWsRows() {
-      const { rows, headerRows, lockCols, info } = currentWsPayload;
-      const isPos = isPosCheckSheet(currentWsSheet);
-      const infoBar = document.getElementById("wsInfoBar");
-      if (isPos && info) {
-        infoBar.textContent = info;
-        infoBar.style.display = "block";
-      } else {
-        infoBar.style.display = "none";
-      }
-
-      if (!Array.isArray(rows) || !rows.length) {
-        document.getElementById("wsGridArea").innerHTML = "<div class='loading'>এই শিটে কোনো ডেটা নেই</div>";
-        return;
-      }
-
-      let cols = 0;
-      for (let i = 0; i < rows.length; i++) {
-        if (Array.isArray(rows[i]) && rows[i].length > cols) cols = rows[i].length;
-      }
-
-      const hdrCount = Math.min(Math.max(headerRows, 0), rows.length);
-      const effectiveLockCols = Math.min(Math.max(lockCols, 0), 2);
-
-      let tbl = `<table id='wsTable' class='bold-sheet-table'><tbody>`;
-      for (let rIdx = 0; rIdx < rows.length; rIdx++) {
-        const row = rows[rIdx] || [];
-        const isHeaderRow = rIdx < hdrCount;
-        tbl += `<tr class='${isHeaderRow ? "hdr-row" : "data-row"}'>`;
-        for (let cIdx = 0; cIdx < cols; cIdx++) {
-          const cell = row[cIdx];
-          const val = (cell && typeof cell === "object") ? cell.v : (cell || "");
-          const isColLocked = cIdx < effectiveLockCols;
-          const locked = isHeaderRow || isColLocked;
-          const rowNum = (cell && cell.r) ? cell.r : (rIdx + 1);
-          const colNum = (cell && cell.c) ? cell.c : (cIdx + 1);
-          const lockClass = isColLocked ? ` lock-col-${cIdx}` : "";
-
-          if (locked) {
-            tbl += `<td class='locked-cell${lockClass}'>${esc(val)}</td>`;
-          } else {
-            tbl += `<td class='edit-cell${lockClass}' data-r='${rowNum}' data-c='${colNum}' data-old='${esc(val)}' onclick='startWsEdit(this)' onblur='saveWsCell(this)' onkeydown='if(event.key==="Enter"){event.preventDefault();this.blur();}'>${esc(val)}</td>`;
-          }
-        }
-        tbl += "</tr>";
-      }
-      tbl += "</tbody></table>";
-      document.getElementById("wsGridArea").innerHTML = tbl;
-      requestAnimationFrame(() => applyStickyOffsets(hdrCount, effectiveLockCols));
-    }
-
-    function applyStickyOffsets(hdrCount, effectiveLockCols) {
-      const table = document.getElementById("wsTable");
-      if (!table) return;
-
-      const colWidths = [];
-      for (let c = 0; c < effectiveLockCols; c++) {
-        let maxW = 0;
-        for (let r = 0; r < table.rows.length; r++) {
-          const cell = table.rows[r].cells[c];
-          if (cell) {
-            const w = cell.getBoundingClientRect().width;
-            if (w > maxW) maxW = w;
-          }
-        }
-        colWidths[c] = maxW || (c === 0 ? 56 : 90);
-      }
-
-      const leftOffsets = [];
-      let leftAcc = 0;
-      for (let c = 0; c < effectiveLockCols; c++) {
-        leftOffsets[c] = leftAcc;
-        leftAcc += colWidths[c];
-      }
-
-      let topAcc = 0;
-      for (let h = 0; h < hdrCount; h++) {
-        const tr = table.rows[h];
-        if (!tr) break;
-        const hHeight = tr.getBoundingClientRect().height || 30;
-        Array.from(tr.cells).forEach((td, cIdx) => {
-          td.style.position = "sticky";
-          td.style.top = `${topAcc}px`;
-          if (cIdx < effectiveLockCols) {
-            td.style.left = `${leftOffsets[cIdx]}px`;
-            td.style.zIndex = 35;
-          } else {
-            td.style.zIndex = 25;
-          }
-        });
-        topAcc += hHeight;
-      }
-
-      for (let r = hdrCount; r < table.rows.length; r++) {
-        const cells = table.rows[r].cells;
-        for (let c = 0; c < effectiveLockCols; c++) {
-          if (cells[c]) {
-            cells[c].style.position = "sticky";
-            cells[c].style.left = `${leftOffsets[c]}px`;
-            cells[c].style.zIndex = 15;
-          }
-        }
-      }
-    }
-
-    function startWsEdit(td) {
-      if (td.getAttribute("contenteditable") === "true") return;
-      td.setAttribute("contenteditable", "true");
-      td.classList.add("editing-now");
-      td.focus();
-    }
-
-    function searchWsOutlet() {
-      const q = document.getElementById("wsSearchBox").value.trim().toLowerCase();
-      const trs = document.querySelectorAll("#wsTable tbody tr.data-row");
-      trs.forEach(tr => {
-        if (!q) {
-          tr.classList.remove("hide", "match");
-          return;
-        }
-        if (tr.textContent.toLowerCase().includes(q)) {
-          tr.classList.remove("hide");
-          tr.classList.add("match");
-        } else {
-          tr.classList.add("hide");
-          tr.classList.remove("match");
-        }
-      });
-    }
-
-    async function saveWsCell(td) {
-      td.removeAttribute("contenteditable");
-      td.classList.remove("editing-now");
-      const newVal = td.textContent.trim();
-      const oldVal = td.getAttribute("data-old") || "";
-      if (newVal === oldVal) return;
-
-      try {
-        await fetch(WS_API, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            sheet: currentWsSheet,
-            row: td.getAttribute("data-r"),
-            col: td.getAttribute("data-c"),
-            value: newVal
-          })
-        });
-        td.setAttribute("data-old", newVal);
-        delete wsCache[currentWsSheet];
-      } catch (_) {
-        td.textContent = oldVal;
-      }
-    }
-
-    (async function bootApp() {
-      const safetyTimer = setTimeout(hideSplash, MAX_SPLASH_MS);
-      const minTimer = sleep(MIN_SPLASH_MS);
-      const depositTask = initDeposit();
-
-      initWorkingSummary().catch(() => {});
-
-      await Promise.allSettled([depositTask, minTimer]);
-      clearTimeout(safetyTimer);
-      hideSplash();
-    })();
-  </script>
-</body>
-</html>
+        const depVal
