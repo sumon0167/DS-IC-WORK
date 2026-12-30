@@ -229,7 +229,7 @@
     }
     .date-btn.active { background: #0284c7; color: #fff; border-color: #0284c7; }
 
-    .search-wrap { padding: 10px 12px 6px; display: flex; flex-direction: column; gap: 8px; }
+    .search-wrap { padding: 10px 12px 6px; }
     .search-wrap input,
     #wsSearchBox {
       width: 100%;
@@ -240,28 +240,6 @@
       background: #f0f9ff;
       color: #0c4a6e;
       outline: none;
-    }
-
-    .filter-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .chip-btn {
-      border: 1px solid #7dd3fc;
-      background: #f0f9ff;
-      color: #0369a1;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .chip-btn.active {
-      background: #0ea5e9;
-      color: #fff;
-      border-color: #0284c7;
     }
 
     .summary-strip {
@@ -479,11 +457,6 @@
     </div>
     <div class="search-wrap">
       <input type="text" id="depSearchBox" placeholder="আউটলেট, Code বা IC Name দিয়ে খুঁজুন..." oninput="renderDepositFiltered()">
-      <div class="filter-row">
-        <button class="chip-btn active" id="chipAll" onclick="setDepFilter('all', this)">সব</button>
-        <button class="chip-btn" id="chipDue" onclick="setDepFilter('due', this)">বকেয়া / Need Depo</button>
-        <button class="chip-btn" id="chipRemarks" onclick="setDepFilter('remarks', this)">Remarks আছে</button>
-      </div>
     </div>
     <div class="summary-strip" id="depSummaryStrip">
       <span>আউটলেট: 0</span>
@@ -570,7 +543,6 @@
     let wsLoaded = false;
     let activeDepSheet = "";
     let depRows = [];
-    let depFilter = "all";
     let editingItem = null;
     const depCache = {};
 
@@ -728,13 +700,6 @@
       showMiniToast("রিফ্রেশ হচ্ছে...");
     }
 
-    function setDepFilter(type, btnEl) {
-      depFilter = type;
-      document.querySelectorAll(".chip-btn").forEach(b => b.classList.remove("active"));
-      if (btnEl) btnEl.classList.add("active");
-      renderDepositFiltered();
-    }
-
     async function initDeposit() {
       depositLoaded = true;
       document.getElementById("dateTabs").innerHTML = `<span class="loading" style="padding:4px;">তারিখ লোড হচ্ছে...</span>`;
@@ -801,20 +766,12 @@
 
     function getFilteredDepRows() {
       const q = document.getElementById("depSearchBox").value.trim().toLowerCase();
-      return depRows.filter(item => {
-        const matchQ = !q ||
-          (item.outlet && item.outlet.toLowerCase().includes(q)) ||
-          (item.icName && item.icName.toLowerCase().includes(q)) ||
-          (item.code && String(item.code).toLowerCase().includes(q));
-        if (!matchQ) return false;
-
-        if (depFilter === "remarks") return Boolean(item.remarks && item.remarks.trim() !== "");
-        if (depFilter === "due") {
-          if (item.type === "special") return toNum(item.needDepo) > 0;
-          return toNum(item.balance) > 0;
-        }
-        return true;
-      });
+      return depRows.filter(item =>
+        !q ||
+        (item.outlet && item.outlet.toLowerCase().includes(q)) ||
+        (item.icName && item.icName.toLowerCase().includes(q)) ||
+        (item.code && String(item.code).toLowerCase().includes(q))
+      );
     }
 
     function updateDepositSummary(list) {
