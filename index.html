@@ -7,22 +7,22 @@
   <style>
     * { box-sizing: border-box; }
     :root {
-      --sky-bg: linear-gradient(160deg, #e0f2fe 0%, #7dd3fc 48%, #38bdf8 100%);
-      --sky-surface: rgba(240, 249, 255, 0.88);
-      --sky-card: rgba(255, 255, 255, 0.92);
-      --sky-text: #0f172a;
-      --sky-muted: #0369a1;
-      --sky-border: rgba(2, 132, 199, 0.35);
-      --sky-accent: #0284c7;
-      --sky-accent-strong: #0369a1;
-      --sky-lock: #bae6fd;
-      --sky-lock-hdr: #7dd3fc;
-      --sky-shadow: rgba(2, 132, 199, 0.16);
+      --sky-bg: linear-gradient(160deg, #f0f9ff 0%, #e0f2fe 42%, #bae6fd 78%, #7dd3fc 100%);
+      --sky-surface: rgba(240, 249, 255, 0.92);
+      --sky-card: rgba(255, 255, 255, 0.95);
+      --sky-text: #0c4a6e;
+      --sky-muted: #0284c7;
+      --sky-border: rgba(56, 189, 248, 0.48);
+      --sky-accent: #0ea5e9;
+      --sky-accent-strong: #0284c7;
+      --sky-lock: #e0f2fe;
+      --sky-lock-hdr: #bae6fd;
+      --sky-shadow: rgba(56, 189, 248, 0.22);
     }
 
     html, body {
       margin: 0;
-      padding-bottom: 24px;
+      padding-bottom: 28px;
       min-height: 100vh;
       font-family: 'Segoe UI', Arial, sans-serif;
       background: var(--sky-bg);
@@ -38,7 +38,7 @@
       inset: 0;
       width: 100vw;
       height: 100vh;
-      background: linear-gradient(160deg, #0369a1, #38bdf8);
+      background: linear-gradient(160deg, #7dd3fc, #e0f2fe);
       z-index: 9999;
       display: flex;
       justify-content: center;
@@ -54,21 +54,21 @@
       left: 16px;
       right: 16px;
       bottom: 120px;
-      background: #e0f2fe;
-      color: #0c4a6e;
-      border: 1px solid rgba(3, 105, 161, 0.35);
+      background: #f0f9ff;
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
       border-radius: 12px;
       padding: 10px 14px;
       font-size: 13px;
       font-weight: 500;
       line-height: 1.45;
       text-align: center;
-      box-shadow: 0 6px 18px rgba(3, 105, 161, 0.22);
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.18);
       z-index: 10000;
     }
 
     .top-bar {
-      background: linear-gradient(90deg, #0369a1 0%, #0284c7 60%, #0ea5e9 100%);
+      background: linear-gradient(90deg, #0284c7 0%, #0ea5e9 55%, #38bdf8 100%);
       color: #fff;
       padding: 6px 8px;
       position: sticky;
@@ -79,12 +79,12 @@
       align-items: center;
       gap: 4px;
       min-height: 46px;
-      box-shadow: 0 2px 10px rgba(3, 105, 161, 0.28);
+      box-shadow: 0 2px 10px rgba(2, 132, 199, 0.24);
     }
     .mode-switch { display: flex; gap: 3px; flex-shrink: 0; align-items: center; }
     .mode-btn {
-      border: 1px solid rgba(224, 242, 254, 0.8);
-      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(240, 249, 255, 0.85);
+      background: rgba(255, 255, 255, 0.14);
       color: #f0f9ff;
       padding: 5px 6px;
       border-radius: 6px;
@@ -102,7 +102,7 @@
       align-items: center;
       justify-content: center;
     }
-    .mode-btn.active { background: #e0f2fe; color: #0369a1; border-color: #e0f2fe; }
+    .mode-btn.active { background: #f0f9ff; color: #0284c7; border-color: #f0f9ff; }
 
     .center-logo-wrap {
       flex: 1;
@@ -125,8 +125,8 @@
 
     .right-actions { display: flex; align-items: center; flex-shrink: 0; }
     .reload-btn {
-      border: 1px solid rgba(224, 242, 254, 0.8);
-      background: rgba(224, 242, 254, 0.2);
+      border: 1px solid rgba(240, 249, 255, 0.85);
+      background: rgba(240, 249, 255, 0.25);
       color: #fff;
       padding: 5px 7px;
       border-radius: 6px;
@@ -137,7 +137,7 @@
       white-space: nowrap;
     }
 
-    /* Settings Toast Popup */
+    /* Light Sky-Blue Settings Toast */
     .settings-toast {
       position: fixed;
       top: 54px;
@@ -145,13 +145,13 @@
       left: 10px;
       max-width: 380px;
       margin-left: auto;
-      background: #082f49;
-      color: #f0f9ff;
-      border: 1px solid rgba(125, 211, 252, 0.65);
-      border-left: 5px solid #38bdf8;
+      background: #f0f9ff;
+      color: #0c4a6e;
+      border: 1px solid #38bdf8;
+      border-left: 5px solid #0284c7;
       border-radius: 12px;
       padding: 12px 14px;
-      box-shadow: 0 12px 28px rgba(8, 47, 73, 0.45);
+      box-shadow: 0 12px 28px rgba(2, 132, 199, 0.25);
       z-index: 9500;
       font-size: 12.5px;
       line-height: 1.5;
@@ -162,16 +162,16 @@
     }
     .settings-toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
     .toast-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
-    .toast-ver { font-weight: 800; color: #7dd3fc; font-size: 13px; }
-    .toast-date { color: #bae6fd; font-size: 11.5px; }
-    .toast-close { background: transparent; border: none; color: #bae6fd; font-size: 16px; line-height: 1; cursor: pointer; padding: 0 2px; }
-    .toast-list { margin: 6px 0 10px; padding-left: 16px; color: #e0f2fe; }
+    .toast-ver { font-weight: 800; color: #0284c7; font-size: 13px; }
+    .toast-date { color: #0369a1; font-size: 11.5px; }
+    .toast-close { background: transparent; border: none; color: #0369a1; font-size: 16px; line-height: 1; cursor: pointer; padding: 0 2px; }
+    .toast-list { margin: 6px 0 10px; padding-left: 16px; color: #0c4a6e; }
     .toast-list li { margin-bottom: 3px; }
     .toast-dl-link {
       display: inline-block;
       width: 100%;
       text-align: center;
-      background: #0284c7;
+      background: linear-gradient(90deg, #0284c7, #0ea5e9);
       color: #fff;
       text-decoration: none;
       font-weight: 700;
@@ -180,6 +180,28 @@
       border-radius: 8px;
       border: 1px solid #7dd3fc;
     }
+
+    /* Action Feedback Toast */
+    .mini-toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #38bdf8;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.22);
+      z-index: 9600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+    .mini-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     .date-tabs {
       display: flex;
@@ -196,28 +218,65 @@
     }
     .date-btn {
       padding: 6px 13px;
-      border: 1px solid var(--sky-accent);
-      background: rgba(240, 249, 255, 0.94);
-      color: var(--sky-accent-strong);
+      border: 1px solid #38bdf8;
+      background: #f0f9ff;
+      color: #0284c7;
       border-radius: 20px;
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
     }
-    .date-btn.active { background: var(--sky-accent-strong); color: #fff; border-color: var(--sky-accent-strong); }
+    .date-btn.active { background: #0284c7; color: #fff; border-color: #0284c7; }
 
-    .search-wrap { padding: 10px 12px 4px; }
+    .search-wrap { padding: 10px 12px 6px; display: flex; flex-direction: column; gap: 8px; }
     .search-wrap input,
     #wsSearchBox {
       width: 100%;
       padding: 8px 12px;
-      border: 1px solid var(--sky-border);
+      border: 1px solid #38bdf8;
       border-radius: 8px;
       font-size: 16px;
-      background: rgba(240, 249, 255, 0.95);
-      color: var(--sky-text);
+      background: #f0f9ff;
+      color: #0c4a6e;
       outline: none;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .chip-btn {
+      border: 1px solid #7dd3fc;
+      background: #f0f9ff;
+      color: #0369a1;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip-btn.active {
+      background: #0ea5e9;
+      color: #fff;
+      border-color: #0284c7;
+    }
+
+    .summary-strip {
+      margin: 4px 12px 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(240, 249, 255, 0.92);
+      border: 1px solid #7dd3fc;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0369a1;
     }
 
     .card {
@@ -235,13 +294,13 @@
       gap: 10px;
     }
     .card-body-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px; flex: 1; min-width: 0; }
-    .outlet-name { width: 100%; font-size: 15px; font-weight: 700; color: #0c4a6e; margin-bottom: 2px; }
-    .col-group { font-size: 12.8px; color: #0f172a; line-height: 1.55; }
-    .col-group.calc-col { border-left: 1px solid rgba(3, 105, 161, 0.22); padding-left: 12px; }
-    .col-group span.lbl { color: #0369a1; font-weight: 600; }
-    .edit-btn { background: #0284c7; color: #fff; border: none; padding: 8px 13px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+    .outlet-name { width: 100%; font-size: 15px; font-weight: 700; color: #0369a1; margin-bottom: 2px; }
+    .col-group { font-size: 12.8px; color: #0c4a6e; line-height: 1.55; }
+    .col-group.calc-col { border-left: 1px solid rgba(56, 189, 248, 0.45); padding-left: 12px; }
+    .col-group span.lbl { color: #0284c7; font-weight: 600; }
+    .edit-btn { background: #0ea5e9; color: #fff; border: none; padding: 8px 13px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
 
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(8, 47, 73, 0.65); z-index: 200; justify-content: center; align-items: center; padding: 15px; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(125, 211, 252, 0.45); backdrop-filter: blur(3px); z-index: 200; justify-content: center; align-items: center; padding: 15px; }
     .modal-box {
       background: #f0f9ff;
       color: #0c4a6e;
@@ -251,15 +310,25 @@
       overflow-y: auto;
       border-radius: 12px;
       padding: 18px;
-      box-shadow: 0 10px 25px rgba(8, 47, 73, 0.35);
-      border: 1px solid #7dd3fc;
+      box-shadow: 0 12px 28px rgba(2, 132, 199, 0.25);
+      border: 1px solid #38bdf8;
     }
     .modal-title { margin: 0 0 12px; font-size: 15.5px; font-weight: 700; border-bottom: 1px solid #bae6fd; padding-bottom: 8px; }
     .field { margin-bottom: 9px; }
-    .field label { display: block; font-size: 12px; font-weight: 600; color: #0369a1; margin-bottom: 3px; }
-    .field input { width: 100%; padding: 8px 10px; border: 1px solid #38bdf8; border-radius: 6px; font-size: 15px; background: #fff; color: #0f172a; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: #0284c7; margin-bottom: 3px; }
+    .field input { width: 100%; padding: 8px 10px; border: 1px solid #38bdf8; border-radius: 6px; font-size: 15px; background: #fff; color: #0c4a6e; }
+    .calc-preview {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #e0f2fe;
+      border: 1px solid #7dd3fc;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0369a1;
+    }
     .modal-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
-    .btn-cancel { padding: 8px 14px; border: 1px solid #7dd3fc; background: #e0f2fe; color: #0c4a6e; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    .btn-cancel { padding: 8px 14px; border: 1px solid #7dd3fc; background: #e0f2fe; color: #0369a1; border-radius: 6px; cursor: pointer; font-weight: 600; }
     .btn-save { padding: 8px 16px; border: none; background: #0284c7; color: #fff; font-weight: 700; border-radius: 6px; cursor: pointer; }
 
     #wsSection, #infoSection { display: none; }
@@ -269,12 +338,12 @@
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       border: 1px solid var(--sky-border);
-      border-left: 5px solid #0284c7;
+      border-left: 5px solid #0ea5e9;
       border-radius: 10px;
       padding: 13px 14px;
       font-size: 14px;
       font-weight: 700;
-      color: #0c4a6e;
+      color: #0369a1;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -286,7 +355,7 @@
     .info-frame-wrap {
       width: 100%;
       height: calc(100dvh - 46px);
-      background: #e0f2fe;
+      background: #f0f9ff;
       overflow-y: auto;
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
@@ -304,9 +373,9 @@
       align-items: center;
       gap: 6px;
     }
-    .back-sheets-btn { background: #e0f2fe; color: #0c4a6e; border: 1px solid #38bdf8; padding: 6px 9px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .active-sheet-label { font-size: 12.5px; font-weight: 700; color: #0369a1; white-space: nowrap; max-width: 78px; overflow: hidden; text-overflow: ellipsis; }
-    .info-bar { background: rgba(224, 242, 254, 0.95); color: #0369a1; font-size: 11.5px; font-weight: 600; padding: 5px 10px; border-bottom: 1px solid #7dd3fc; display: none; }
+    .back-sheets-btn { background: #e0f2fe; color: #0369a1; border: 1px solid #38bdf8; padding: 6px 9px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .active-sheet-label { font-size: 12.5px; font-weight: 700; color: #0284c7; white-space: nowrap; max-width: 78px; overflow: hidden; text-overflow: ellipsis; }
+    .info-bar { background: #e0f2fe; color: #0369a1; font-size: 11.5px; font-weight: 600; padding: 5px 10px; border-bottom: 1px solid #7dd3fc; display: none; }
 
     .grid-wrap {
       position: relative;
@@ -323,7 +392,7 @@
       border-spacing: 0;
       width: max-content;
       min-width: 100%;
-      background: rgba(240, 249, 255, 0.96);
+      background: #f0f9ff;
       font-size: 11px;
       font-weight: 700;
       border-radius: 6px;
@@ -336,67 +405,26 @@
       white-space: nowrap;
       text-align: left;
       background: #ffffff;
-      color: #0f172a;
+      color: #0c4a6e;
       font-weight: 700;
       background-clip: padding-box;
     }
-    .bold-sheet-table tr.hdr-row td { background: var(--sky-lock); color: #0c4a6e; font-weight: 800; padding: 3px 4px; font-size: 10.5px; line-height: 1.2; }
-    .bold-sheet-table tr.match td { background: #fef08a !important; color: #0f172a !important; }
+    .bold-sheet-table tr.hdr-row td { background: var(--sky-lock); color: #0369a1; font-weight: 800; padding: 3px 4px; font-size: 10.5px; line-height: 1.2; }
+    .bold-sheet-table tr.match td { background: #fef08a !important; color: #0c4a6e !important; }
     .bold-sheet-table tr.hide { display: none; }
 
-    .bold-sheet-table td.edit-cell { background: #ffffff; cursor: pointer; min-width: 56px; padding: 6px 5px; font-size: 12px; font-weight: 700; -webkit-tap-highlight-color: rgba(2, 132, 199, 0.22); }
-    .bold-sheet-table td.editing-now { outline: 2px solid #0284c7; background: #e0f2fe !important; color: #0c4a6e !important; cursor: text; font-size: 16px; padding: 7px 8px; }
-    .bold-sheet-table td.locked-cell { background: #e0f2fe; color: #0c4a6e; font-weight: 700; }
-    .bold-sheet-table tr.hdr-row td.locked-cell { background: var(--sky-lock-hdr); color: #0c4a6e; }
+    .bold-sheet-table td.edit-cell { background: #ffffff; cursor: pointer; min-width: 56px; padding: 6px 5px; font-size: 12px; font-weight: 700; -webkit-tap-highlight-color: rgba(14, 165, 233, 0.22); }
+    .bold-sheet-table td.editing-now { outline: 2px solid #0284c7; background: #e0f2fe !important; color: #0369a1 !important; cursor: text; font-size: 16px; padding: 7px 8px; }
+    .bold-sheet-table td.locked-cell { background: #e0f2fe; color: #0369a1; font-weight: 700; }
+    .bold-sheet-table tr.hdr-row td.locked-cell { background: var(--sky-lock-hdr); color: #0369a1; }
     .bold-sheet-table td.lock-col { min-width: 40px; max-width: 82px; padding: 3px 4px; overflow: hidden; text-overflow: ellipsis; font-size: 10px; line-height: 1.2; }
-    .bold-sheet-table td.lock-col-edge { box-shadow: 2px 0 5px rgba(2, 132, 199, 0.22); }
-    .bold-sheet-table tr.hdr-row-edge td { box-shadow: 0 2px 5px rgba(2, 132, 199, 0.18); }
-    .bold-sheet-table tr.hdr-row-edge td.lock-col-edge { box-shadow: 2px 2px 6px rgba(2, 132, 199, 0.26); }
+    .bold-sheet-table td.lock-col-edge { box-shadow: 2px 0 5px rgba(56, 189, 248, 0.28); }
+    .bold-sheet-table tr.hdr-row-edge td { box-shadow: 0 2px 5px rgba(56, 189, 248, 0.22); }
+    .bold-sheet-table tr.hdr-row-edge td.lock-col-edge { box-shadow: 2px 2px 6px rgba(56, 189, 248, 0.3); }
 
-    .loading { text-align: center; padding: 25px; color: #0c4a6e; font-size: 14px; font-weight: 600; }
-    .err-box { text-align: center; padding: 20px; color: #b91c1c; font-size: 13.5px; background: rgba(240, 249, 255, 0.94); margin: 12px; border-radius: 10px; }
+    .loading { text-align: center; padding: 25px; color: #0369a1; font-size: 14px; font-weight: 600; }
+    .err-box { text-align: center; padding: 20px; color: #b91c1c; font-size: 13.5px; background: #f0f9ff; border: 1px solid #fda4af; margin: 12px; border-radius: 10px; }
     .retry-btn { margin-top: 10px; background: #0284c7; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; font-size: 13px; cursor: pointer; }
-
-    /* Dark mode: Sky-blue & dark-sky-blue combination */
-    @media (prefers-color-scheme: dark) {
-      html, body {
-        background: linear-gradient(160deg, #061826 0%, #082f49 52%, #0c4a6e 100%);
-        color: #e0f2fe;
-      }
-      .top-bar { background: linear-gradient(90deg, #061826 0%, #0c4a6e 60%, #0369a1 100%); }
-      .date-tabs { background: rgba(8, 47, 73, 0.9); border-bottom: 1px solid rgba(125, 211, 252, 0.28); }
-      .date-btn { background: #061826; color: #7dd3fc; border-color: #38bdf8; }
-      .date-btn.active { background: #0284c7; color: #fff; border-color: #7dd3fc; }
-      .search-wrap input, #wsSearchBox { background: rgba(6, 24, 38, 0.95); color: #e0f2fe; border-color: rgba(125, 211, 252, 0.45); }
-      .search-wrap input::placeholder, #wsSearchBox::placeholder { color: #7dd3fc; opacity: 0.7; }
-      .card, .sheet-card { background: rgba(8, 47, 73, 0.92); border: 1px solid rgba(125, 211, 252, 0.28); color: #e0f2fe; box-shadow: 0 3px 12px rgba(6, 24, 38, 0.55); }
-      .sheet-card { border-left: 5px solid #38bdf8; color: #e0f2fe; }
-      .arrow { color: #7dd3fc; }
-      .outlet-name { color: #bae6fd; }
-      .col-group { color: #e0f2fe; }
-      .col-group.calc-col { border-left-color: rgba(125, 211, 252, 0.32); }
-      .col-group span.lbl { color: #7dd3fc; }
-      .modal-box { background: #082f49; color: #e0f2fe; border: 1px solid rgba(125, 211, 252, 0.4); }
-      .modal-title { border-bottom-color: rgba(125, 211, 252, 0.25); }
-      .field label { color: #7dd3fc; }
-      .field input { background: #061826; color: #f0f9ff; border-color: #0284c7; }
-      .btn-cancel { background: #0c4a6e; color: #e0f2fe; border-color: #38bdf8; }
-      .info-frame-wrap { background: #061826; }
-      .sub-header { background: rgba(8, 47, 73, 0.92); border-bottom: 1px solid rgba(125, 211, 252, 0.28); }
-      .back-sheets-btn { background: #0c4a6e; color: #e0f2fe; border-color: #38bdf8; }
-      .active-sheet-label { color: #7dd3fc; }
-      .info-bar { background: rgba(12, 74, 110, 0.85); color: #e0f2fe; border-bottom-color: #38bdf8; }
-      table.bold-sheet-table { background: #061826; }
-      .bold-sheet-table th, .bold-sheet-table td { border-right-color: #0c4a6e; border-bottom-color: #0c4a6e; background: #082f49; color: #e0f2fe; }
-      .bold-sheet-table tr.hdr-row td { background: #0c4a6e; color: #e0f2fe; }
-      .bold-sheet-table tr.hdr-row td.locked-cell { background: #0369a1; color: #f0f9ff; }
-      .bold-sheet-table td.edit-cell { background: #082f49; color: #f0f9ff; }
-      .bold-sheet-table td.locked-cell { background: #061826; color: #7dd3fc; }
-      .bold-sheet-table tr.match td { background: #0369a1 !important; color: #fef08a !important; }
-      .bold-sheet-table td.editing-now { outline: 2px solid #7dd3fc; background: #0c4a6e !important; color: #ffffff !important; }
-      .loading { color: #bae6fd; }
-      .err-box { background: rgba(8, 47, 73, 0.95); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.4); }
-    }
   </style>
 </head>
 <body>
@@ -443,12 +471,23 @@
     </a>
   </div>
 
+  <div class="mini-toast" id="miniToast"></div>
+
   <div id="depositSection">
     <div class="date-tabs" id="dateTabs">
       <span class="loading" style="padding:4px;">তারিখ লোড হচ্ছে...</span>
     </div>
     <div class="search-wrap">
-      <input type="text" id="depSearchBox" placeholder="আউটলেট বা IC Name দিয়ে খুঁজুন..." oninput="renderDepositFiltered()">
+      <input type="text" id="depSearchBox" placeholder="আউটলেট, Code বা IC Name দিয়ে খুঁজুন..." oninput="renderDepositFiltered()">
+      <div class="filter-row">
+        <button class="chip-btn active" id="chipAll" onclick="setDepFilter('all', this)">সব</button>
+        <button class="chip-btn" id="chipDue" onclick="setDepFilter('due', this)">বকেয়া / Need Depo</button>
+        <button class="chip-btn" id="chipRemarks" onclick="setDepFilter('remarks', this)">Remarks আছে</button>
+      </div>
+    </div>
+    <div class="summary-strip" id="depSummaryStrip">
+      <span>আউটলেট: 0</span>
+      <span>মোট: 0</span>
     </div>
     <div id="outletList">
       <div class="loading">ডেটা লোড হচ্ছে...</div>
@@ -486,10 +525,11 @@
     </div>
   </div>
 
-  <div class="modal-bg" id="editModal">
+  <div class="modal-bg" id="editModal" onclick="if(event.target===this)closeModal()">
     <div class="modal-box">
       <div class="modal-title" id="modalOutletTitle">Edit</div>
       <div id="modalFields"></div>
+      <div class="calc-preview" id="modalCalcPreview"></div>
       <div class="modal-btns">
         <button class="btn-cancel" onclick="closeModal()">বাতিল</button>
         <button class="btn-save" id="saveBtn" onclick="saveDepositRow()">সেভ করুন</button>
@@ -530,6 +570,7 @@
     let wsLoaded = false;
     let activeDepSheet = "";
     let depRows = [];
+    let depFilter = "all";
     let editingItem = null;
     const depCache = {};
 
@@ -537,6 +578,16 @@
     let currentWsPayload = { rows: [], headerRows: 1, lockCols: 2, info: "" };
     let activeLockMeta = { hdrCount: 1, lockCols: 2 };
     const wsCache = {};
+
+    let miniToastTimer = null;
+    function showMiniToast(msg) {
+      const el = document.getElementById("miniToast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(miniToastTimer);
+      miniToastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
 
     let toastTimer = null;
     function toggleSettingsToast(e) {
@@ -645,12 +696,12 @@
       if (mode === "deposit") {
         document.getElementById("btnModeDeposit").classList.add("active");
         document.getElementById("depositSection").style.display = "block";
-        document.body.style.paddingBottom = "24px";
+        document.body.style.paddingBottom = "28px";
         if (!depositLoaded) initDeposit();
       } else if (mode === "ws") {
         document.getElementById("btnModeWS").classList.add("active");
         document.getElementById("wsSection").style.display = "block";
-        document.body.style.paddingBottom = "24px";
+        document.body.style.paddingBottom = "28px";
         if (!wsLoaded) initWorkingSummary();
       } else if (mode === "info") {
         document.getElementById("btnModeInfo").classList.add("active");
@@ -674,6 +725,14 @@
         const frame = document.getElementById("infoSheetFrame");
         if (frame) frame.src = `${INFO_SHEET_URL}&_t=${Date.now()}`;
       }
+      showMiniToast("রিফ্রেশ হচ্ছে...");
+    }
+
+    function setDepFilter(type, btnEl) {
+      depFilter = type;
+      document.querySelectorAll(".chip-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderDepositFiltered();
     }
 
     async function initDeposit() {
@@ -740,13 +799,50 @@
       }
     }
 
-    function renderDepositFiltered() {
+    function getFilteredDepRows() {
       const q = document.getElementById("depSearchBox").value.trim().toLowerCase();
-      const list = depRows.filter(item =>
-        (item.outlet && item.outlet.toLowerCase().includes(q)) ||
-        (item.icName && item.icName.toLowerCase().includes(q)) ||
-        (item.code && String(item.code).toLowerCase().includes(q))
-      );
+      return depRows.filter(item => {
+        const matchQ = !q ||
+          (item.outlet && item.outlet.toLowerCase().includes(q)) ||
+          (item.icName && item.icName.toLowerCase().includes(q)) ||
+          (item.code && String(item.code).toLowerCase().includes(q));
+        if (!matchQ) return false;
+
+        if (depFilter === "remarks") return Boolean(item.remarks && item.remarks.trim() !== "");
+        if (depFilter === "due") {
+          if (item.type === "special") return toNum(item.needDepo) > 0;
+          return toNum(item.balance) > 0;
+        }
+        return true;
+      });
+    }
+
+    function updateDepositSummary(list) {
+      const strip = document.getElementById("depSummaryStrip");
+      if (!strip) return;
+      const isSpecial = list.some(i => i.type === "special");
+      if (isSpecial) {
+        const netSum = list.reduce((a, b) => a + toNum(b.netDeposit), 0);
+        const needSum = list.reduce((a, b) => a + toNum(b.needDepo), 0);
+        strip.innerHTML = `
+          <span>আউটলেট: ${list.length}</span>
+          <span>Net Deposit: ${fmtNum(netSum)}</span>
+          <span>Need Depo: ${fmtNum(needSum)}</span>
+        `;
+      } else {
+        const pbSum = list.reduce((a, b) => a + toNum(b.pb), 0);
+        const depSum = list.reduce((a, b) => a + toNum(b.deposit), 0);
+        strip.innerHTML = `
+          <span>আউটলেট: ${list.length}</span>
+          <span>PB: ${fmtNum(pbSum)}</span>
+          <span>Deposit: ${fmtNum(depSum)}</span>
+        `;
+      }
+    }
+
+    function renderDepositFiltered() {
+      const list = getFilteredDepRows();
+      updateDepositSummary(list);
       const container = document.getElementById("outletList");
       if (!list.length) {
         container.innerHTML = `<div class="loading">কোনো আউটলেট বা IC পাওয়া যায়নি</div>`;
@@ -760,7 +856,7 @@
         if (item.type === "special") {
           card.innerHTML = `
             <div class="card-body-row">
-              <div class="outlet-name">${esc(item.outlet)} ${item.code ? `<span style="font-size:12px;color:#0284c7;">(${esc(item.code)})</span>` : ""}</div>
+              <div class="outlet-name">${esc(item.outlet)} ${item.code ? `<span style="font-size:12px;color:#0ea5e9;">(${esc(item.code)})</span>` : ""}</div>
               <div class="col-group">
                 <span class="lbl">IC Name:</span> ${esc(item.icName || "-")}<br>
                 <span class="lbl">${esc(item.dcbsLabel || "DCBS up")}:</span> ${esc(item.dcbsUp || "0")}<br>
@@ -775,7 +871,7 @@
                 <span class="lbl">Depo %:</span> ${esc(item.depoPct || "0%")}<br>
                 <span class="lbl">Need Depo:</span> ${esc(item.needDepo || "0")}
               </div>
-              ${item.remarks ? `<div style="width:100%;font-size:12px;color:#0369a1;"><span class="lbl">Remarks:</span> ${esc(item.remarks)}</div>` : ""}
+              ${item.remarks ? `<div style="width:100%;font-size:12px;color:#0284c7;"><span class="lbl">Remarks:</span> ${esc(item.remarks)}</div>` : ""}
             </div>
             <button class="edit-btn" onclick="openDepModalByIndex(${idx})">Edit</button>
           `;
@@ -803,24 +899,34 @@
                 <span class="lbl">%:</span> ${esc(ratioShow)}<br>
                 <span class="lbl">Hand Balance:</span> ${esc(balShow)}
               </div>
-              ${item.remarks ? `<div style="width:100%;font-size:12px;color:#0369a1;"><span class="lbl">Remarks:</span> ${esc(item.remarks)}</div>` : ""}
+              ${item.remarks ? `<div style="width:100%;font-size:12px;color:#0284c7;"><span class="lbl">Remarks:</span> ${esc(item.remarks)}</div>` : ""}
             </div>
             <button class="edit-btn" onclick="openDepModalByIndex(${idx})">Edit</button>
           `;
         }
-
-        card.dataset.rowNum = item.row;
         container.appendChild(card);
       });
     }
 
+    function updateModalCalcPreview() {
+      const box = document.getElementById("modalCalcPreview");
+      if (!box || !editingItem) return;
+      if (editingItem.type === "special") {
+        const dcbs = toNum(document.getElementById("f_dcbsUp")?.value);
+        const tdDep = toNum(document.getElementById("f_tdDeposit")?.value);
+        const gross = toNum(document.getElementById("f_grossD")?.value);
+        const petty = toNum(document.getElementById("f_pettyBill")?.value) + toNum(document.getElementById("f_mrPetty")?.value);
+        box.textContent = `Preview → DCBS+TD+Gross: ${fmtNum(dcbs + tdDep + gross)} | Petty মোট: ${fmtNum(petty)}`;
+      } else {
+        const pb = toNum(document.getElementById("f_pb")?.value);
+        const bank = toNum(document.getElementById("f_mrBank")?.value);
+        const ho = toNum(document.getElementById("f_mrHo")?.value);
+        box.textContent = `Preview → APB: ${fmtNum(pb + bank + ho)} | MR মোট: ${fmtNum(bank + ho)}`;
+      }
+    }
+
     function openDepModalByIndex(filteredIdx) {
-      const q = document.getElementById("depSearchBox").value.trim().toLowerCase();
-      const list = depRows.filter(item =>
-        (item.outlet && item.outlet.toLowerCase().includes(q)) ||
-        (item.icName && item.icName.toLowerCase().includes(q)) ||
-        (item.code && String(item.code).toLowerCase().includes(q))
-      );
+      const list = getFilteredDepRows();
       const item = list[filteredIdx];
       if (!item) return;
 
@@ -830,22 +936,23 @@
 
       if (item.type === "special") {
         fieldsWrap.innerHTML = `
-          <div class="field"><label>${esc(item.dcbsLabel || "DCBS up")}</label><input type="number" step="any" id="f_dcbsUp" value="${esc(cleanNum(item.dcbsUp))}"></div>
+          <div class="field"><label>${esc(item.dcbsLabel || "DCBS up")}</label><input type="number" step="any" id="f_dcbsUp" value="${esc(cleanNum(item.dcbsUp))}" oninput="updateModalCalcPreview()"></div>
           <div class="field"><label>TD C-X</label><input type="number" step="any" id="f_tdCx" value="${esc(cleanNum(item.tdCx))}"></div>
-          <div class="field"><label>TD Deposit</label><input type="number" step="any" id="f_tdDeposit" value="${esc(cleanNum(item.tdDeposit))}"></div>
-          <div class="field"><label>Gross-D</label><input type="number" step="any" id="f_grossD" value="${esc(cleanNum(item.grossD))}"></div>
-          <div class="field"><label>Petty bill</label><input type="number" step="any" id="f_pettyBill" value="${esc(cleanNum(item.pettyBill))}"></div>
-          <div class="field"><label>MR Petty</label><input type="number" step="any" id="f_mrPetty" value="${esc(cleanNum(item.mrPetty))}"></div>
+          <div class="field"><label>TD Deposit</label><input type="number" step="any" id="f_tdDeposit" value="${esc(cleanNum(item.tdDeposit))}" oninput="updateModalCalcPreview()"></div>
+          <div class="field"><label>Gross-D</label><input type="number" step="any" id="f_grossD" value="${esc(cleanNum(item.grossD))}" oninput="updateModalCalcPreview()"></div>
+          <div class="field"><label>Petty bill</label><input type="number" step="any" id="f_pettyBill" value="${esc(cleanNum(item.pettyBill))}" oninput="updateModalCalcPreview()"></div>
+          <div class="field"><label>MR Petty</label><input type="number" step="any" id="f_mrPetty" value="${esc(cleanNum(item.mrPetty))}" oninput="updateModalCalcPreview()"></div>
           <div class="field"><label>Remarks</label><input type="text" id="f_remarks" value="${esc(item.remarks || "")}"></div>
         `;
       } else {
         fieldsWrap.innerHTML = `
-          <div class="field"><label>PB (Physical Balance)</label><input type="number" step="any" id="f_pb" value="${esc(cleanNum(item.pb))}"></div>
-          <div class="field"><label>MR-Bank</label><input type="number" step="any" id="f_mrBank" value="${esc(cleanNum(item.mrBank))}"></div>
-          <div class="field"><label>MR-HO</label><input type="number" step="any" id="f_mrHo" value="${esc(cleanNum(item.mrHo))}"></div>
+          <div class="field"><label>PB (Physical Balance)</label><input type="number" step="any" id="f_pb" value="${esc(cleanNum(item.pb))}" oninput="updateModalCalcPreview()"></div>
+          <div class="field"><label>MR-Bank</label><input type="number" step="any" id="f_mrBank" value="${esc(cleanNum(item.mrBank))}" oninput="updateModalCalcPreview()"></div>
+          <div class="field"><label>MR-HO</label><input type="number" step="any" id="f_mrHo" value="${esc(cleanNum(item.mrHo))}" oninput="updateModalCalcPreview()"></div>
           <div class="field"><label>Remarks</label><input type="text" id="f_remarks" value="${esc(item.remarks || "")}"></div>
         `;
       }
+      updateModalCalcPreview();
       document.getElementById("editModal").style.display = "flex";
     }
 
@@ -884,8 +991,10 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
-      } catch (_) {}
-      finally {
+        showMiniToast("সেভ পাঠানো হয়েছে");
+      } catch (_) {
+        showMiniToast("সেভ করতে সমস্যা হয়েছে");
+      } finally {
         btn.disabled = false;
         btn.textContent = "সেভ করুন";
         const savedSheet = activeDepSheet;
@@ -1017,7 +1126,7 @@
             tbl += `<td class='${classes.join(" ")}'>${esc(val)}</td>`;
           } else {
             classes.push("edit-cell");
-            tbl += `<td class='${classes.join(" ")}' data-r='${rowNum}' data-c='${colNum}' data-old='${esc(val)}' onclick='startWsEdit(this)' onblur='saveWsCell(this)' onkeydown='if(event.key==="Enter"){event.preventDefault();this.blur();}'>${esc(val)}</td>`;
+            tbl += `<td class='${classes.join(" ")}' data-r='${rowNum}' data-c='${colNum}' data-old='${esc(val)}' onclick='startWsEdit(this)' onblur='saveWsCell(this)' onkeydown='if(event.key==="Enter"){event.preventDefault();this.blur();}else if(event.key==="Escape"){this.textContent=this.getAttribute("data-old")||"";this.blur();}'>${esc(val)}</td>`;
           }
         }
         tbl += "</tr>";
@@ -1126,7 +1235,11 @@
         });
         td.setAttribute("data-old", newVal);
         delete wsCache[currentWsSheet];
-      } catch (_) { td.textContent = oldVal; }
+        showMiniToast("সেল আপডেট হয়েছে");
+      } catch (_) {
+        td.textContent = oldVal;
+        showMiniToast("আপডেট ব্যর্থ হয়েছে");
+      }
     }
 
     (async function bootApp() {
