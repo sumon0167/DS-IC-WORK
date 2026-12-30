@@ -242,21 +242,6 @@
       outline: none;
     }
 
-    .summary-strip {
-      margin: 4px 12px 8px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: rgba(240, 249, 255, 0.92);
-      border: 1px solid #7dd3fc;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 700;
-      color: #0369a1;
-    }
-
     .card {
       background: var(--sky-card);
       backdrop-filter: blur(6px);
@@ -457,10 +442,6 @@
     </div>
     <div class="search-wrap">
       <input type="text" id="depSearchBox" placeholder="আউটলেট, Code বা IC Name দিয়ে খুঁজুন..." oninput="renderDepositFiltered()">
-    </div>
-    <div class="summary-strip" id="depSummaryStrip">
-      <span>আউটলেট: 0</span>
-      <span>মোট: 0</span>
     </div>
     <div id="outletList">
       <div class="loading">ডেটা লোড হচ্ছে...</div>
@@ -774,32 +755,8 @@
       );
     }
 
-    function updateDepositSummary(list) {
-      const strip = document.getElementById("depSummaryStrip");
-      if (!strip) return;
-      const isSpecial = list.some(i => i.type === "special");
-      if (isSpecial) {
-        const netSum = list.reduce((a, b) => a + toNum(b.netDeposit), 0);
-        const needSum = list.reduce((a, b) => a + toNum(b.needDepo), 0);
-        strip.innerHTML = `
-          <span>আউটলেট: ${list.length}</span>
-          <span>Net Deposit: ${fmtNum(netSum)}</span>
-          <span>Need Depo: ${fmtNum(needSum)}</span>
-        `;
-      } else {
-        const pbSum = list.reduce((a, b) => a + toNum(b.pb), 0);
-        const depSum = list.reduce((a, b) => a + toNum(b.deposit), 0);
-        strip.innerHTML = `
-          <span>আউটলেট: ${list.length}</span>
-          <span>PB: ${fmtNum(pbSum)}</span>
-          <span>Deposit: ${fmtNum(depSum)}</span>
-        `;
-      }
-    }
-
     function renderDepositFiltered() {
       const list = getFilteredDepRows();
-      updateDepositSummary(list);
       const container = document.getElementById("outletList");
       if (!list.length) {
         container.innerHTML = `<div class="loading">কোনো আউটলেট বা IC পাওয়া যায়নি</div>`;
