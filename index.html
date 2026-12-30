@@ -63,7 +63,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       min-height: 46px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.12);
     }
@@ -81,8 +81,15 @@
       line-height: 1.1;
     }
     .mode-btn.info-btn {
-      padding: 5px 8px;
+      padding: 5px 7px;
       font-size: 11px;
+    }
+    .mode-btn.settings-btn {
+      padding: 4px 6px;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .mode-btn.active { background: #fff; color: #0d8a4f; border-color: #fff; }
 
@@ -96,7 +103,7 @@
       background: transparent;
     }
     .center-logo-wrap img {
-      max-height: 30px;
+      max-height: 28px;
       width: auto;
       max-width: 100%;
       object-fit: contain;
@@ -117,6 +124,78 @@
       line-height: 1.1;
       cursor: pointer;
       white-space: nowrap;
+    }
+
+    /* Settings Toast Popup */
+    .settings-toast {
+      position: fixed;
+      top: 54px;
+      right: 10px;
+      left: 10px;
+      max-width: 380px;
+      margin-left: auto;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      border-left: 5px solid #facc15;
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      z-index: 9500;
+      font-size: 12.5px;
+      line-height: 1.5;
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .settings-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .toast-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .toast-ver {
+      font-weight: 800;
+      color: #facc15;
+      font-size: 13px;
+    }
+    .toast-date {
+      color: #cbd5e1;
+      font-size: 11.5px;
+    }
+    .toast-close {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+    .toast-list {
+      margin: 6px 0 10px;
+      padding-left: 16px;
+      color: #e2e8f0;
+    }
+    .toast-list li { margin-bottom: 3px; }
+    .toast-dl-link {
+      display: inline-block;
+      width: 100%;
+      text-align: center;
+      background: #0d8a4f;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 8px 10px;
+      border-radius: 8px;
     }
 
     .date-tabs {
@@ -210,15 +289,19 @@
     }
     .arrow { color: #0d8a4f; font-weight: bold; font-size: 18px; }
 
+    /* Info fixed screen-height vertical scroll container */
     .info-frame-wrap {
       width: 100%;
-      height: calc(100vh - 46px);
+      height: calc(100dvh - 46px);
       background: #fff;
-      overflow: hidden;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
     }
     .info-frame-wrap iframe {
       width: 100%;
       height: 100%;
+      min-height: calc(100dvh - 46px);
       border: none;
       display: block;
     }
@@ -235,15 +318,15 @@
       gap: 6px;
     }
     .back-sheets-btn { background: #eef2f6; color: #111; border: 1px solid #cbd5e1; padding: 6px 9px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .active-sheet-label { font-size: 12.5px; font-weight: 700; color: #0d8a4f; white-space: nowrap; max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
+    .active-sheet-label { font-size: 12.5px; font-weight: 700; color: #0d8a4f; white-space: nowrap; max-width: 82px; overflow: hidden; text-overflow: ellipsis; }
     .info-bar { background: rgba(236, 253, 245, 0.92); color: #065f46; font-size: 11.5px; font-weight: 600; padding: 5px 10px; border-bottom: 1px solid #a7f3d0; display: none; }
 
     .grid-wrap {
       position: relative;
       width: 100%;
       overflow: auto;
-      max-height: calc(100vh - 150px);
-      padding: 6px;
+      max-height: calc(100dvh - 150px);
+      padding: 4px;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-x pan-y;
     }
@@ -253,18 +336,17 @@
       border-spacing: 0;
       width: max-content;
       min-width: 100%;
-      background: rgba(255, 255, 255, 0.92);
-      font-size: 12px;
+      background: rgba(255, 255, 255, 0.94);
+      font-size: 11.5px;
       font-weight: 700;
       border-radius: 6px;
-      /* sticky কাজ করার জন্য overflow: hidden বাদ দেওয়া হয়েছে */
       box-shadow: 0 2px 10px rgba(0,0,0,0.08);
     }
     .bold-sheet-table th,
     .bold-sheet-table td {
       border-right: 1px solid #cbd5e1;
       border-bottom: 1px solid #cbd5e1;
-      padding: 5px 6px;
+      padding: 5px 5px;
       white-space: nowrap;
       text-align: left;
       background: #ffffff;
@@ -276,6 +358,8 @@
       background: #e2e8f0;
       color: #0f172a;
       font-weight: 800;
+      padding: 4px 5px;
+      font-size: 11px;
     }
     .bold-sheet-table tr.match td { background: #fef08a !important; color: #0f172a !important; }
     .bold-sheet-table tr.hide { display: none; }
@@ -283,9 +367,10 @@
     .bold-sheet-table td.edit-cell {
       background: #ffffff;
       cursor: pointer;
-      min-width: 68px;
-      font-size: 12.5px;
+      min-width: 58px;
+      font-size: 12px;
       font-weight: 700;
+      -webkit-tap-highlight-color: rgba(13, 138, 79, 0.18);
     }
     .bold-sheet-table td.editing-now {
       outline: 2px solid #0d8a4f;
@@ -304,13 +389,14 @@
       background: #e2e8f0;
       color: #0f172a;
     }
+    /* Narrower locked columns for better mobile visibility */
     .bold-sheet-table td.lock-col {
-      min-width: 64px;
-      max-width: 150px;
-      padding: 4px 6px;
+      min-width: 48px;
+      max-width: 108px;
+      padding: 4px 5px;
       overflow: hidden;
       text-overflow: ellipsis;
-      font-size: 11px;
+      font-size: 10.5px;
     }
     .bold-sheet-table td.lock-col-edge {
       box-shadow: 2px 0 5px rgba(15, 23, 42, 0.14);
@@ -380,6 +466,7 @@
       <button class="mode-btn active" id="btnModeDeposit" onclick="switchMode('deposit')">Deposit</button>
       <button class="mode-btn" id="btnModeWS" onclick="switchMode('ws')">Working Summary</button>
       <button class="mode-btn info-btn" id="btnModeInfo" onclick="switchMode('info')">Info</button>
+      <button class="mode-btn settings-btn" id="btnSettings" title="Settings &amp; Update" aria-label="Settings" onclick="toggleSettingsToast(event)">⚙</button>
     </div>
 
     <div class="center-logo-wrap">
@@ -389,6 +476,23 @@
     <div class="right-actions">
       <button class="reload-btn" onclick="forceReloadCurrent()">রিফ্রেশ</button>
     </div>
+  </div>
+
+  <div class="settings-toast" id="settingsToast" role="status" aria-live="polite">
+    <div class="toast-head">
+      <div>
+        <div class="toast-ver">Latest Version 2.1</div>
+        <div class="toast-date">Release Date: December 30, 2026</div>
+      </div>
+      <button class="toast-close" onclick="closeSettingsToast()" aria-label="Close">×</button>
+    </div>
+    <ol class="toast-list">
+      <li>Info button added</li>
+      <li>IC Information, Job Description &amp; many more updates are here</li>
+    </ol>
+    <a class="toast-dl-link" id="latestDownloadLink" href="https://github.com/sumon0167/DS-IC-WORK/blob/main/index.html" target="_blank" rel="noopener noreferrer">
+      Click here for download latest version
+    </a>
   </div>
 
   <div id="depositSection">
@@ -452,6 +556,7 @@
     const DEPOSIT_API = "https://script.google.com/macros/s/AKfycbwc4kQruvJlPIEsfdYzMCdt_Joe0wT8l51y3OFifVqo2WexWqojYGOFp4uMD1ICRfQyVQ/exec";
     const WS_API = "https://script.google.com/macros/s/AKfycbyGO15nu7pOkEtVqYZtyw01mubJOOaPMTfFUhqOY9cKCnMgdCyyAxkjSUex7aoF6UPlag/exec";
     const INFO_SHEET_URL = "https://docs.google.com/spreadsheets/d/1eVoJtKQh6Tp0ky-GfzCqDweIFS0QtAj2wfWTiUyCgsU/preview?gid=0";
+    const LATEST_DOWNLOAD_URL = "https://github.com/sumon0167/DS-IC-WORK/blob/main/index.html";
 
     const MIN_SPLASH_MS = 800;
     const MAX_SPLASH_MS = 3000;
@@ -463,7 +568,7 @@
       { match: ["partial inventory", "partial"], rows: 1, cols: 2 },
       { match: ["ti to mrr", "tito", "ti-to-mrr", "mrr"], rows: 2, cols: 2 },
       { match: ["monthly cpr check mail", "cpr"], rows: 2, cols: 2 },
-      { match: ["dec visiting plan",], rows: 2, cols: 2 },
+      { match: ["dec visiting plan"], rows: 2, cols: 2 },
       { match: ["ic name"], rows: 1, cols: 2 },
       { match: ["daily cash checking", "cash checking", "ডেইলি ক্যাশ"], rows: 2, cols: 1 },
       { match: ["manual", "ম্যানুয়াল", "ম্যানুয়াল"], rows: 2, cols: 1 },
@@ -488,6 +593,35 @@
     let currentWsPayload = { rows: [], headerRows: 1, lockCols: 2, info: "" };
     let activeLockMeta = { hdrCount: 1, lockCols: 2 };
     const wsCache = {};
+
+    let toastTimer = null;
+    function toggleSettingsToast(e) {
+      if (e) e.stopPropagation();
+      const toast = document.getElementById("settingsToast");
+      const link = document.getElementById("latestDownloadLink");
+      if (link) link.href = LATEST_DOWNLOAD_URL;
+      if (!toast) return;
+
+      const isOpen = toast.classList.contains("show");
+      if (isOpen) {
+        closeSettingsToast();
+        return;
+      }
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(closeSettingsToast, 12000);
+    }
+    function closeSettingsToast() {
+      const toast = document.getElementById("settingsToast");
+      if (toast) toast.classList.remove("show");
+      clearTimeout(toastTimer);
+    }
+    document.addEventListener("click", e => {
+      const toast = document.getElementById("settingsToast");
+      const btn = document.getElementById("btnSettings");
+      if (!toast || !toast.classList.contains("show")) return;
+      if (!toast.contains(e.target) && e.target !== btn) closeSettingsToast();
+    });
 
     let splashHidden = false;
     function hideSplash() {
@@ -560,6 +694,7 @@
     }
 
     function switchMode(mode) {
+      closeSettingsToast();
       currentMode = mode;
       document.getElementById("btnModeDeposit").classList.remove("active");
       document.getElementById("btnModeWS").classList.remove("active");
@@ -587,6 +722,7 @@
     }
 
     function forceReloadCurrent() {
+      closeSettingsToast();
       if (currentMode === "deposit") {
         Object.keys(depCache).forEach(k => delete depCache[k]);
         depositLoaded = false;
@@ -895,7 +1031,6 @@
       const rowCount = table.rows.length;
       if (!rowCount) return;
 
-      // কলামের প্রস্থ হিসাব (colSpan === 1 এমন সেলগুলোকে অগ্রাধিকার)
       const colWidths = [];
       for (let c = 0; c < effectiveLockCols; c++) {
         let maxW = 0;
@@ -914,7 +1049,7 @@
             }
           }
         }
-        colWidths[c] = maxW || (c === 0 ? 64 : 96);
+        colWidths[c] = Math.min(maxW || (c === 0 ? 52 : 92), 108);
       }
 
       const leftOffsets = [];
@@ -924,12 +1059,11 @@
         leftAcc += colWidths[c];
       }
 
-      // হেডার রো-গুলোর উচ্চতা ও sticky top
       const rowHeights = [];
       let topAcc = 0;
       for (let h = 0; h < Math.min(hdrCount, rowCount); h++) {
         const tr = table.rows[h];
-        const hHeight = Math.ceil(tr.getBoundingClientRect().height) || 30;
+        const hHeight = Math.ceil(tr.getBoundingClientRect().height) || 28;
         rowHeights[h] = topAcc;
         topAcc += hHeight;
       }
@@ -943,7 +1077,6 @@
           const td = cells[c];
           const isColLocked = c < effectiveLockCols;
 
-          // রিসেট
           td.style.position = "";
           td.style.top = "";
           td.style.left = "";
