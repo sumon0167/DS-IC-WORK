@@ -410,7 +410,7 @@
     #scanVideo { width: 100%; max-height: 240px; object-fit: cover; display: block; }
 
     .scan-photo-wrap {
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       display: flex;
       gap: 8px;
       align-items: center;
@@ -433,7 +433,7 @@
     .scan-hint {
       font-size: 11.5px;
       color: #0369a1;
-      margin: -4px 0 8px;
+      margin: 0 0 8px;
       line-height: 1.4;
     }
 
@@ -552,11 +552,11 @@
       <div class="scan-photo-wrap">
         <input type="file" id="scanPhotoInput" accept="image/*" capture="environment" style="display:none;" onchange="handleScanPhoto(event)">
         <button type="button" class="btn-photo-scan" onclick="document.getElementById('scanPhotoInput').click()">
-          📷 ক্যামেরা দিয়ে স্ক্যান করুন
+          📷 ক্যামেরা দিয়ে বারকোড স্ক্যান করুন
         </button>
       </div>
       <div class="scan-hint" id="scanHint">
-        
+        লাইভ ক্যামেরা না খুললে উপরের বাটনে চাপ দিয়ে বারকোডের পরিষ্কার ছবি তুলুন।
       </div>
       <div class="field">
         <label for="scanManualInput">বারকোড নম্বর (স্ক্যান হলে অটো বসবে)</label>
@@ -1273,7 +1273,7 @@
       await persistWsValue(td.getAttribute("data-r"), td.getAttribute("data-c"), newVal, td);
     }
 
-    // Barcode Scanner using ZXing (Live camera stream + Photo capture fallback for existing APKs/WebViews)
+    // Barcode Scanner using ZXing (Live camera stream + Resized Photo capture fallback)
     function closeScannerStreamOnly() {
       scanActive = false;
       if (zxingReader) {
@@ -1284,6 +1284,34 @@
       if (video && video.srcObject) {
         try { video.srcObject.getTracks().forEach(t => t.stop()); } catch (_) {}
         video.srcObject = null;
+      }
+    }
+
+    function createBarcodeReader() {
+      if (typeof ZXing === "undefined") return null;
+      try {
+        const hints = new Map();
+        if (ZXing.DecodeHintType && ZXing.DecodeHintType.TRY_HARDER) {
+          hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+        }
+        if (ZXing.DecodeHintType && ZXing.DecodeHintType.POSSIBLE_FORMATS && ZXing.BarcodeFormat) {
+          hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
+            ZXing.BarcodeFormat.CODE_128,
+            ZXing.BarcodeFormat.CODE_39,
+            ZXing.BarcodeFormat.CODE_93,
+            ZXing.BarcodeFormat.EAN_13,
+            ZXing.BarcodeFormat.EAN_8,
+            ZXing.BarcodeFormat.UPC_A,
+            ZXing.BarcodeFormat.UPC_E,
+            ZXing.BarcodeFormat.ITF,
+            ZXing.BarcodeFormat.CODABAR,
+            ZXing.BarcodeFormat.QR_CODE,
+            ZXing.BarcodeFormat.DATA_MATRIX
+          ]);
+        }
+        return new ZXing.BrowserMultiFormatReader(hints);
+      } catch (_) {
+        return new ZXing.BrowserMultiFormatReader();
       }
     }
 
@@ -1302,25 +1330,27 @@
 
       const videoWrap = document.getElementById("scanVideoWrap");
       const video = document.getElementById("scanVideo");
+      const hint = document.getElementById("scanHint");
       const photoInput = document.getElementById("scanPhotoInput");
       if (photoInput) photoInput.value = "";
       videoWrap.style.display = "none";
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof ZXing === "undefined") {
-        showMiniToast("উপরের ক্যামেরা বাটনে চাপ দিয়ে ছবি তুলে স্ক্যান করুন");
+        if (hint) hint.textContent = "এই অ্যাপে লাইভ ক্যামেরা নেই; উপরের বাটনে চাপ দিয়ে বারকোডের পরিষ্কার ছবি তুলুন।";
         return;
       }
 
       try {
         closeScannerStreamOnly();
-        zxingReader = new ZXing.BrowserMultiFormatReader();
+        zxingReader = createBarcodeReader();
         scanActive = true;
         videoWrap.style.display = "block";
+        if (hint) hint.textContent = "ক্যামেরার সামনে বারকোড ধরুন (না ধরলে ছবি তুলে স্ক্যান করুন)।";
 
         await zxingReader.decodeFromConstraints(
           { video: { facingMode: { ideal: "environment" } } },
           video,
-          async (result, err) => {
+          async (result) => {
             if (!scanActive || !activeScanTarget) return;
             if (result && result.getText) {
               scanActive = false;
@@ -1332,10 +1362,40 @@
           }
         );
       } catch (_) {
-        // Fallback smoothly for existing APKs/WebViews without live onPermissionRequest
         videoWrap.style.display = "none";
-        showMiniToast("লাইভ ক্যামেরা বন্ধ থাকলে উপরের বাটনে ছবি তুলে স্ক্যান করুন");
+        if (hint) hint.textContent = "অ্যাপে লাইভ ক্যামেরা পারমিশন নেই; উপরের বাটনে চাপ দিয়ে বারকোডের ছবি তুলুন।";
       }
+    }
+
+    async function decodeImageWithCanvasFallback(img) {
+      const reader = createBarcodeReader();
+      if (!reader) return null;
+
+      try {
+        const res = await reader.decodeFromImageElement(img);
+        if (res && res.getText) return String(res.getText()).trim();
+      } catch (_) {}
+
+      const scales = [1600, 1100];
+      for (const maxDim of scales) {
+        const w = img.naturalWidth || img.width || 1;
+        const h = img.naturalHeight || img.height || 1;
+        const scale = Math.min(1, maxDim / Math.max(w, h));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(w * scale));
+        canvas.height = Math.max(1, Math.round(h * scale));
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+        try {
+          const res = await reader.decodeFromImageUrl(dataUrl);
+          if (res && res.getText) return String(res.getText()).trim();
+        } catch (_) {}
+      }
+
+      try { reader.reset(); } catch (_) {}
+      return null;
     }
 
     async function handleScanPhoto(event) {
@@ -1351,16 +1411,14 @@
       const img = new Image();
       img.onload = async () => {
         try {
-          const reader = new ZXing.BrowserMultiFormatReader();
-          const result = await reader.decodeFromImageElement(img);
+          const scanned = await decodeImageWithCanvasFallback(img);
           URL.revokeObjectURL(imgUrl);
-          if (result && result.getText) {
-            const scanned = String(result.getText()).trim();
+          if (scanned) {
             document.getElementById("scanManualInput").value = scanned;
             showMiniToast(`স্ক্যান হয়েছে: ${scanned}`);
             await applyScannedBarcode();
           } else {
-            showMiniToast("বারকোড পাওয়া যায়নি; আরও পরিষ্কার ছবি তুলুন");
+            showMiniToast("বারকোড পড়া যায়নি; কাছ থেকে পরিষ্কার ছবি তুলুন");
           }
         } catch (_) {
           URL.revokeObjectURL(imgUrl);
