@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>DS-IC-WORK</title>
+  <!-- ZXing library for cross-browser & WebView barcode scanning (Live + Photo) -->
+  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
   <style>
     * { box-sizing: border-box; }
     :root {
@@ -407,6 +409,34 @@
     }
     #scanVideo { width: 100%; max-height: 240px; object-fit: cover; display: block; }
 
+    .scan-photo-wrap {
+      margin-bottom: 10px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn-photo-scan {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 9px 12px;
+      background: linear-gradient(90deg, #0ea5e9, #0284c7);
+      color: #fff;
+      border: 1px solid #7dd3fc;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .scan-hint {
+      font-size: 11.5px;
+      color: #0369a1;
+      margin: -4px 0 8px;
+      line-height: 1.4;
+    }
+
     .loading { text-align: center; padding: 25px; color: #0369a1; font-size: 14px; font-weight: 600; }
     .err-box { text-align: center; padding: 20px; color: #b91c1c; font-size: 13.5px; background: #f0f9ff; border: 1px solid #fda4af; margin: 12px; border-radius: 10px; }
     .retry-btn { margin-top: 10px; background: #0284c7; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; font-size: 13px; cursor: pointer; }
@@ -519,6 +549,15 @@
       <div id="scanVideoWrap">
         <video id="scanVideo" playsinline autoplay muted></video>
       </div>
+      <div class="scan-photo-wrap">
+        <input type="file" id="scanPhotoInput" accept="image/*" capture="environment" style="display:none;" onchange="handleScanPhoto(event)">
+        <button type="button" class="btn-photo-scan" onclick="document.getElementById('scanPhotoInput').click()">
+          📷 ক্যামেরা দিয়ে ছবি তুলে স্ক্যান করুন
+        </button>
+      </div>
+      <div class="scan-hint" id="scanHint">
+        লাইভ ক্যামেরা চালু না হলে উপরের বাটনে ক্লিক করে সরাসরি ফোনের ক্যামেরা দিয়ে বারকোডের ছবি তুলে স্ক্যান করতে পারবেন।
+      </div>
       <div class="field">
         <label for="scanManualInput">বারকোড নম্বর (স্ক্যান হলে অটো বসবে)</label>
         <input type="text" id="scanManualInput" placeholder="Barcode লিখুন বা স্ক্যান করুন">
@@ -568,13 +607,13 @@
     const depCache = {};
 
     let currentWsSheet = "";
-    let currentWsPayload = { rows: [], headerRows: 1, lockCols: 2, maxCols: 0, info: "" };
+    let currentWsPayload = { rows: [], headerRows: 1, lockCols: 2, maxCols: 0, maxRows: 0, info: "" };
     let activeLockMeta = { hdrCount: 1, lockCols: 2 };
     const wsCache = {};
 
     let activeScanTarget = null;
-    let scanStream = null;
-    let scanRafId = null;
+    let zxingReader = null;
+    let scanActive = false;
 
     let miniToastTimer = null;
     function showMiniToast(msg) {
@@ -583,7 +622,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(miniToastTimer);
-      miniToastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+      miniToastTimer = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
     let toastTimer = null;
@@ -642,7 +681,7 @@
       const n = normalizeSheetName(name);
       for (const cfg of SHEET_LOCK_CONFIG) {
         if (cfg.match.some(key => n.includes(key))) {
-          return { rows: cfg.rows, cols: cfg.cols, maxCols: cfg.maxCols || 0 };
+          return { rows: cfg.rows, cols: cfg.cols, maxCols: cfg.maxCols || 0, maxRows: cfg.maxRows || 0 };
         }
       }
       return null;
@@ -1025,12 +1064,14 @@
         const hdrCount = cfg ? cfg.rows : Number((raw && raw.headerRows) ?? 1);
         const lockCols = cfg ? cfg.cols : Number((raw && raw.lockCols) ?? 2);
         const maxCols = cfg ? cfg.maxCols : 0;
+        const maxRows = cfg ? cfg.maxRows : 0;
 
         const normalized = {
           rows,
           headerRows: isNaN(hdrCount) ? 1 : hdrCount,
           lockCols: isNaN(lockCols) ? 2 : lockCols,
           maxCols,
+          maxRows,
           info: (raw && raw.info) ? String(raw.info) : ""
         };
         wsCache[name] = normalized;
@@ -1044,7 +1085,7 @@
     }
 
     function renderWsRows() {
-      const { rows, headerRows, lockCols, maxCols, info } = currentWsPayload;
+      const { rows, headerRows, lockCols, maxCols, maxRows, info } = currentWsPayload;
       const isBarcodeSheet = isNewBarcodeSheet(currentWsSheet);
       const isPos = isPosCheckSheet(currentWsSheet);
       const infoBar = document.getElementById("wsInfoBar");
@@ -1060,18 +1101,19 @@
         return;
       }
 
+      const totalRows = maxRows > 0 ? Math.min(rows.length, maxRows) : rows.length;
       let cols = 0;
-      for (let i = 0; i < rows.length; i++) {
+      for (let i = 0; i < totalRows; i++) {
         if (Array.isArray(rows[i]) && rows[i].length > cols) cols = rows[i].length;
       }
       if (maxCols > 0) cols = Math.min(cols, maxCols);
 
-      const hdrCount = Math.min(Math.max(headerRows, 0), rows.length);
+      const hdrCount = Math.min(Math.max(headerRows, 0), totalRows);
       const effectiveLockCols = Math.min(Math.max(lockCols, 0), Math.max(cols - 1, 0), 6);
       activeLockMeta = { hdrCount, lockCols: effectiveLockCols };
 
       let tbl = `<table id='wsTable' class='bold-sheet-table'><tbody>`;
-      for (let rIdx = 0; rIdx < rows.length; rIdx++) {
+      for (let rIdx = 0; rIdx < totalRows; rIdx++) {
         const row = rows[rIdx] || [];
         const isHeaderRow = rIdx < hdrCount;
         const isLastHeaderRow = hdrCount > 0 && rIdx === hdrCount - 1;
@@ -1231,60 +1273,112 @@
       await persistWsValue(td.getAttribute("data-r"), td.getAttribute("data-c"), newVal, td);
     }
 
+    // Barcode Scanner using ZXing (Live camera stream + Photo capture fallback for existing APKs/WebViews)
+    function closeScannerStreamOnly() {
+      scanActive = false;
+      if (zxingReader) {
+        try { zxingReader.reset(); } catch (_) {}
+        zxingReader = null;
+      }
+      const video = document.getElementById("scanVideo");
+      if (video && video.srcObject) {
+        try { video.srcObject.getTracks().forEach(t => t.stop()); } catch (_) {}
+        video.srcObject = null;
+      }
+    }
+
     async function openBarcodeScanner(rIdx, cIdx, rowNum, colNum) {
       const table = document.getElementById("wsTable");
       const td = table && table.rows[rIdx] ? table.rows[rIdx].cells[cIdx] : null;
       const currentVal = td ? (td.getAttribute("data-old") || "") : "";
       activeScanTarget = { rIdx, cIdx, rowNum, colNum, td };
 
-      const nameCell = table && table.rows[rIdx] && table.rows[rIdx].cells[2] ? table.rows[rIdx].cells[2].textContent.trim() : "";
+      const nameCell = table && table.rows[rIdx] && table.rows[rIdx].cells[2]
+        ? table.rows[rIdx].cells[2].textContent.trim()
+        : "";
       document.getElementById("scanModalTitle").textContent = nameCell ? `Scan: ${nameCell}` : "Barcode Scan";
       document.getElementById("scanManualInput").value = currentVal;
       document.getElementById("scanModal").style.display = "flex";
 
       const videoWrap = document.getElementById("scanVideoWrap");
       const video = document.getElementById("scanVideo");
+      const photoInput = document.getElementById("scanPhotoInput");
+      if (photoInput) photoInput.value = "";
       videoWrap.style.display = "none";
 
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof BarcodeDetector === "undefined") {
-        showMiniToast("ক্যামেরা স্ক্যানার সাপোর্ট না করলে সরাসরি বসিয়ে সেভ করুন");
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof ZXing === "undefined") {
+        showMiniToast("উপরের ক্যামেরা বাটনে চাপ দিয়ে ছবি তুলে স্ক্যান করুন");
         return;
       }
 
       try {
-        scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-        video.srcObject = scanStream;
+        closeScannerStreamOnly();
+        zxingReader = new ZXing.BrowserMultiFormatReader();
+        scanActive = true;
         videoWrap.style.display = "block";
-        const detector = new BarcodeDetector({ formats: ["ean_13", "ean_8", "code_128", "code_39", "upc_a", "upc_e", "qr_code"] });
 
-        const tick = async () => {
-          if (!activeScanTarget || !scanStream) return;
-          try {
-            const codes = await detector.detect(video);
-            if (codes && codes.length && codes[0].rawValue) {
-              const scanned = String(codes[0].rawValue).trim();
+        await zxingReader.decodeFromConstraints(
+          { video: { facingMode: { ideal: "environment" } } },
+          video,
+          async (result, err) => {
+            if (!scanActive || !activeScanTarget) return;
+            if (result && result.getText) {
+              scanActive = false;
+              const scanned = String(result.getText()).trim();
               document.getElementById("scanManualInput").value = scanned;
+              showMiniToast(`স্ক্যান হয়েছে: ${scanned}`);
               await applyScannedBarcode();
-              return;
             }
-          } catch (_) {}
-          scanRafId = requestAnimationFrame(tick);
-        };
-        scanRafId = requestAnimationFrame(tick);
+          }
+        );
       } catch (_) {
-        showMiniToast("ক্যামেরা চালু করা যায়নি; ম্যানুয়ালি লিখুন");
+        // Fallback smoothly for existing APKs/WebViews without live onPermissionRequest
+        videoWrap.style.display = "none";
+        showMiniToast("লাইভ ক্যামেরা বন্ধ থাকলে উপরের বাটনে ছবি তুলে স্ক্যান করুন");
       }
+    }
+
+    async function handleScanPhoto(event) {
+      const file = event && event.target && event.target.files ? event.target.files[0] : null;
+      if (!file) return;
+      if (typeof ZXing === "undefined") {
+        showMiniToast("স্ক্যানার লাইব্রেরি লোড হয়নি; ইন্টারনেট চেক করুন");
+        return;
+      }
+
+      showMiniToast("ছবি থেকে বারকোড পড়া হচ্ছে...");
+      const imgUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = async () => {
+        try {
+          const reader = new ZXing.BrowserMultiFormatReader();
+          const result = await reader.decodeFromImageElement(img);
+          URL.revokeObjectURL(imgUrl);
+          if (result && result.getText) {
+            const scanned = String(result.getText()).trim();
+            document.getElementById("scanManualInput").value = scanned;
+            showMiniToast(`স্ক্যান হয়েছে: ${scanned}`);
+            await applyScannedBarcode();
+          } else {
+            showMiniToast("বারকোড পাওয়া যায়নি; আরও পরিষ্কার ছবি তুলুন");
+          }
+        } catch (_) {
+          URL.revokeObjectURL(imgUrl);
+          showMiniToast("বারকোড পড়া যায়নি; কাছ থেকে পরিষ্কার ছবি তুলুন");
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(imgUrl);
+        showMiniToast("ছবি লোড করতে সমস্যা হয়েছে");
+      };
+      img.src = imgUrl;
     }
 
     function closeScanModal() {
       activeScanTarget = null;
-      if (scanRafId) { cancelAnimationFrame(scanRafId); scanRafId = null; }
-      if (scanStream) {
-        scanStream.getTracks().forEach(t => t.stop());
-        scanStream = null;
-      }
-      const video = document.getElementById("scanVideo");
-      if (video) video.srcObject = null;
+      closeScannerStreamOnly();
+      const photoInput = document.getElementById("scanPhotoInput");
+      if (photoInput) photoInput.value = "";
       document.getElementById("scanModal").style.display = "none";
     }
 
