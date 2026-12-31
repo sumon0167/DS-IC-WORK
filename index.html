@@ -541,7 +541,7 @@
     const ROLLOVER_HOUR = 11;
 
     const SHEET_LOCK_CONFIG = [
-      { match: ["new barcode"], rows: 1, cols: 1, maxCols: 4 },
+      { match: ["new barcode"], rows: 1, cols: 0, maxCols: 4, maxRows: 100 },
       { match: ["pos check"], rows: 2, cols: 2 },
       { match: ["partial inventory", "partial"], rows: 1, cols: 2 },
       { match: ["ti to mrr", "tito", "ti-to-mrr", "mrr"], rows: 2, cols: 2 },
