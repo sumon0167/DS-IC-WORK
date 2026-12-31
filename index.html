@@ -137,7 +137,6 @@
       white-space: nowrap;
     }
 
-    /* Light Sky-Blue Settings Toast */
     .settings-toast {
       position: fixed;
       top: 54px;
@@ -181,7 +180,6 @@
       border: 1px solid #7dd3fc;
     }
 
-    /* Action Feedback Toast */
     .mini-toast {
       position: fixed;
       bottom: 18px;
@@ -337,7 +335,7 @@
       gap: 6px;
     }
     .back-sheets-btn { background: #e0f2fe; color: #0369a1; border: 1px solid #38bdf8; padding: 6px 9px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .active-sheet-label { font-size: 12.5px; font-weight: 700; color: #0284c7; white-space: nowrap; max-width: 78px; overflow: hidden; text-overflow: ellipsis; }
+    .active-sheet-label { font-size: 12.5px; font-weight: 700; color: #0284c7; white-space: nowrap; max-width: 96px; overflow: hidden; text-overflow: ellipsis; }
     .info-bar { background: #e0f2fe; color: #0369a1; font-size: 11.5px; font-weight: 600; padding: 5px 10px; border-bottom: 1px solid #7dd3fc; display: none; }
 
     .grid-wrap {
@@ -384,6 +382,30 @@
     .bold-sheet-table td.lock-col-edge { box-shadow: 2px 0 5px rgba(56, 189, 248, 0.28); }
     .bold-sheet-table tr.hdr-row-edge td { box-shadow: 0 2px 5px rgba(56, 189, 248, 0.22); }
     .bold-sheet-table tr.hdr-row-edge td.lock-col-edge { box-shadow: 2px 2px 6px rgba(56, 189, 248, 0.3); }
+
+    .barcode-cell-wrap { display: inline-flex; align-items: center; gap: 6px; min-width: 110px; }
+    .barcode-val { flex: 1; min-width: 64px; }
+    .cam-scan-btn {
+      border: 1px solid #38bdf8;
+      background: #e0f2fe;
+      color: #0369a1;
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: 12px;
+      cursor: pointer;
+      line-height: 1.1;
+      flex-shrink: 0;
+    }
+
+    #scanVideoWrap {
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #0c4a6e;
+      margin-bottom: 10px;
+      display: none;
+    }
+    #scanVideo { width: 100%; max-height: 240px; object-fit: cover; display: block; }
 
     .loading { text-align: center; padding: 25px; color: #0369a1; font-size: 14px; font-weight: 600; }
     .err-box { text-align: center; padding: 20px; color: #b91c1c; font-size: 13.5px; background: #f0f9ff; border: 1px solid #fda4af; margin: 12px; border-radius: 10px; }
@@ -491,6 +513,23 @@
     </div>
   </div>
 
+  <div class="modal-bg" id="scanModal" onclick="if(event.target===this)closeScanModal()">
+    <div class="modal-box">
+      <div class="modal-title" id="scanModalTitle">Barcode Scan</div>
+      <div id="scanVideoWrap">
+        <video id="scanVideo" playsinline autoplay muted></video>
+      </div>
+      <div class="field">
+        <label for="scanManualInput">বারকোড নম্বর (স্ক্যান হলে অটো বসবে)</label>
+        <input type="text" id="scanManualInput" placeholder="Barcode লিখুন বা স্ক্যান করুন">
+      </div>
+      <div class="modal-btns">
+        <button class="btn-cancel" onclick="closeScanModal()">বাতিল</button>
+        <button class="btn-save" onclick="applyScannedBarcode()">সেভ করুন</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const DEPOSIT_API = "https://script.google.com/macros/s/AKfycbxWqv38_1cbEUvlj7em-KcqZqrvtODOlYwd098-8lYWt5AvehRlZLf_8NfXLCCqKFibmw/exec";
     const WS_API = "https://script.google.com/macros/s/AKfycbyGO15nu7pOkEtVqYZtyw01mubJOOaPMTfFUhqOY9cKCnMgdCyyAxkjSUex7aoF6UPlag/exec";
@@ -502,6 +541,7 @@
     const ROLLOVER_HOUR = 11;
 
     const SHEET_LOCK_CONFIG = [
+      { match: ["new barcode"], rows: 1, cols: 1, maxCols: 4 },
       { match: ["pos check"], rows: 2, cols: 2 },
       { match: ["partial inventory", "partial"], rows: 1, cols: 2 },
       { match: ["ti to mrr", "tito", "ti-to-mrr", "mrr"], rows: 2, cols: 2 },
@@ -528,9 +568,13 @@
     const depCache = {};
 
     let currentWsSheet = "";
-    let currentWsPayload = { rows: [], headerRows: 1, lockCols: 2, info: "" };
+    let currentWsPayload = { rows: [], headerRows: 1, lockCols: 2, maxCols: 0, info: "" };
     let activeLockMeta = { hdrCount: 1, lockCols: 2 };
     const wsCache = {};
+
+    let activeScanTarget = null;
+    let scanStream = null;
+    let scanRafId = null;
 
     let miniToastTimer = null;
     function showMiniToast(msg) {
@@ -597,9 +641,15 @@
     function getSheetLockConfig(name) {
       const n = normalizeSheetName(name);
       for (const cfg of SHEET_LOCK_CONFIG) {
-        if (cfg.match.some(key => n.includes(key))) return { rows: cfg.rows, cols: cfg.cols };
+        if (cfg.match.some(key => n.includes(key))) {
+          return { rows: cfg.rows, cols: cfg.cols, maxCols: cfg.maxCols || 0 };
+        }
       }
       return null;
+    }
+
+    function isNewBarcodeSheet(name) {
+      return normalizeSheetName(name).includes("new barcode");
     }
 
     function isPosCheckSheet(name) {
@@ -944,6 +994,7 @@
     }
 
     function backToWsList() {
+      closeScanModal();
       document.getElementById("wsDetailView").style.display = "none";
       document.getElementById("wsInfoBar").style.display = "none";
       document.getElementById("wsSheetList").style.display = "flex";
@@ -973,11 +1024,13 @@
 
         const hdrCount = cfg ? cfg.rows : Number((raw && raw.headerRows) ?? 1);
         const lockCols = cfg ? cfg.cols : Number((raw && raw.lockCols) ?? 2);
+        const maxCols = cfg ? cfg.maxCols : 0;
 
         const normalized = {
           rows,
           headerRows: isNaN(hdrCount) ? 1 : hdrCount,
           lockCols: isNaN(lockCols) ? 2 : lockCols,
+          maxCols,
           info: (raw && raw.info) ? String(raw.info) : ""
         };
         wsCache[name] = normalized;
@@ -991,7 +1044,8 @@
     }
 
     function renderWsRows() {
-      const { rows, headerRows, lockCols, info } = currentWsPayload;
+      const { rows, headerRows, lockCols, maxCols, info } = currentWsPayload;
+      const isBarcodeSheet = isNewBarcodeSheet(currentWsSheet);
       const isPos = isPosCheckSheet(currentWsSheet);
       const infoBar = document.getElementById("wsInfoBar");
       if (isPos && info) {
@@ -1010,6 +1064,7 @@
       for (let i = 0; i < rows.length; i++) {
         if (Array.isArray(rows[i]) && rows[i].length > cols) cols = rows[i].length;
       }
+      if (maxCols > 0) cols = Math.min(cols, maxCols);
 
       const hdrCount = Math.min(Math.max(headerRows, 0), rows.length);
       const effectiveLockCols = Math.min(Math.max(lockCols, 0), Math.max(cols - 1, 0), 6);
@@ -1038,6 +1093,15 @@
           if (locked) {
             classes.push("locked-cell");
             tbl += `<td class='${classes.join(" ")}'>${esc(val)}</td>`;
+          } else if (isBarcodeSheet && cIdx === 3) {
+            classes.push("edit-cell");
+            tbl += `
+              <td class='${classes.join(" ")}' data-r='${rowNum}' data-c='${colNum}' data-old='${esc(val)}'>
+                <div class='barcode-cell-wrap'>
+                  <span class='barcode-val' onclick='startWsEdit(this.parentElement.parentElement)' onblur='saveWsCell(this.parentElement.parentElement)' onkeydown='if(event.key==="Enter"){event.preventDefault();this.blur();}else if(event.key==="Escape"){this.textContent=this.parentElement.parentElement.getAttribute("data-old")||"";this.blur();}'>${esc(val)}</span>
+                  <button type='button' class='cam-scan-btn' title='Scan Barcode' onclick='event.stopPropagation();openBarcodeScanner(${rIdx}, ${cIdx}, ${rowNum}, ${colNum})'>📷</button>
+                </div>
+              </td>`;
           } else {
             classes.push("edit-cell");
             tbl += `<td class='${classes.join(" ")}' data-r='${rowNum}' data-c='${colNum}' data-old='${esc(val)}' onclick='startWsEdit(this)' onblur='saveWsCell(this)' onkeydown='if(event.key==="Enter"){event.preventDefault();this.blur();}else if(event.key==="Escape"){this.textContent=this.getAttribute("data-old")||"";this.blur();}'>${esc(val)}</td>`;
@@ -1116,10 +1180,11 @@
     });
 
     function startWsEdit(td) {
-      if (td.getAttribute("contenteditable") === "true") return;
-      td.setAttribute("contenteditable", "true");
+      const target = td.querySelector(".barcode-val") || td;
+      if (target.getAttribute("contenteditable") === "true") return;
+      target.setAttribute("contenteditable", "true");
       td.classList.add("editing-now");
-      td.focus();
+      target.focus();
     }
 
     function searchWsOutlet() {
@@ -1133,27 +1198,107 @@
       requestAnimationFrame(() => applyStickyOffsets(activeLockMeta.hdrCount, activeLockMeta.lockCols));
     }
 
-    async function saveWsCell(td) {
-      td.removeAttribute("contenteditable");
-      td.classList.remove("editing-now");
-      const newVal = td.textContent.trim();
-      const oldVal = td.getAttribute("data-old") || "";
-      if (newVal === oldVal) return;
-
+    async function persistWsValue(rowNum, colNum, newVal, tdEl) {
       try {
         await fetch(WS_API, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ sheet: currentWsSheet, row: td.getAttribute("data-r"), col: td.getAttribute("data-c"), value: newVal })
+          body: JSON.stringify({ sheet: currentWsSheet, row: rowNum, col: colNum, value: newVal })
         });
-        td.setAttribute("data-old", newVal);
+        if (tdEl) tdEl.setAttribute("data-old", newVal);
         delete wsCache[currentWsSheet];
         showMiniToast("সেল আপডেট হয়েছে");
       } catch (_) {
-        td.textContent = oldVal;
+        if (tdEl) {
+          const oldVal = tdEl.getAttribute("data-old") || "";
+          const valSpan = tdEl.querySelector(".barcode-val");
+          if (valSpan) valSpan.textContent = oldVal;
+          else tdEl.textContent = oldVal;
+        }
         showMiniToast("আপডেট ব্যর্থ হয়েছে");
       }
+    }
+
+    async function saveWsCell(td) {
+      const valSpan = td.querySelector(".barcode-val");
+      const target = valSpan || td;
+      target.removeAttribute("contenteditable");
+      td.classList.remove("editing-now");
+      const newVal = target.textContent.trim();
+      const oldVal = td.getAttribute("data-old") || "";
+      if (newVal === oldVal) return;
+      await persistWsValue(td.getAttribute("data-r"), td.getAttribute("data-c"), newVal, td);
+    }
+
+    async function openBarcodeScanner(rIdx, cIdx, rowNum, colNum) {
+      const table = document.getElementById("wsTable");
+      const td = table && table.rows[rIdx] ? table.rows[rIdx].cells[cIdx] : null;
+      const currentVal = td ? (td.getAttribute("data-old") || "") : "";
+      activeScanTarget = { rIdx, cIdx, rowNum, colNum, td };
+
+      const nameCell = table && table.rows[rIdx] && table.rows[rIdx].cells[2] ? table.rows[rIdx].cells[2].textContent.trim() : "";
+      document.getElementById("scanModalTitle").textContent = nameCell ? `Scan: ${nameCell}` : "Barcode Scan";
+      document.getElementById("scanManualInput").value = currentVal;
+      document.getElementById("scanModal").style.display = "flex";
+
+      const videoWrap = document.getElementById("scanVideoWrap");
+      const video = document.getElementById("scanVideo");
+      videoWrap.style.display = "none";
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof BarcodeDetector === "undefined") {
+        showMiniToast("ক্যামেরা স্ক্যানার সাপোর্ট না করলে সরাসরি বসিয়ে সেভ করুন");
+        return;
+      }
+
+      try {
+        scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        video.srcObject = scanStream;
+        videoWrap.style.display = "block";
+        const detector = new BarcodeDetector({ formats: ["ean_13", "ean_8", "code_128", "code_39", "upc_a", "upc_e", "qr_code"] });
+
+        const tick = async () => {
+          if (!activeScanTarget || !scanStream) return;
+          try {
+            const codes = await detector.detect(video);
+            if (codes && codes.length && codes[0].rawValue) {
+              const scanned = String(codes[0].rawValue).trim();
+              document.getElementById("scanManualInput").value = scanned;
+              await applyScannedBarcode();
+              return;
+            }
+          } catch (_) {}
+          scanRafId = requestAnimationFrame(tick);
+        };
+        scanRafId = requestAnimationFrame(tick);
+      } catch (_) {
+        showMiniToast("ক্যামেরা চালু করা যায়নি; ম্যানুয়ালি লিখুন");
+      }
+    }
+
+    function closeScanModal() {
+      activeScanTarget = null;
+      if (scanRafId) { cancelAnimationFrame(scanRafId); scanRafId = null; }
+      if (scanStream) {
+        scanStream.getTracks().forEach(t => t.stop());
+        scanStream = null;
+      }
+      const video = document.getElementById("scanVideo");
+      if (video) video.srcObject = null;
+      document.getElementById("scanModal").style.display = "none";
+    }
+
+    async function applyScannedBarcode() {
+      if (!activeScanTarget) return;
+      const val = document.getElementById("scanManualInput").value.trim();
+      const { rowNum, colNum, td } = activeScanTarget;
+      if (td) {
+        const valSpan = td.querySelector(".barcode-val");
+        if (valSpan) valSpan.textContent = val;
+        else td.textContent = val;
+      }
+      closeScanModal();
+      await persistWsValue(rowNum, colNum, val, td);
     }
 
     (async function bootApp() {
